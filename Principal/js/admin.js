@@ -47,6 +47,24 @@ function adjustActiveTable() {
     }
 }
 
+// --- ICONOS DE ACCIONES ---
+const ICON_VIEW = `
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M10.5 8a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/>
+    </svg>`;
+
+const ICON_EDIT = `
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M12.146.146a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-10 10a.5.5 0 01-.168.11l-5 2a.5.5 0 01-.65-.65l2-5a.5.5 0 01.11-.168l10-10zM11.207 2.5L13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5z"/>
+    </svg>`;
+
+const ICON_DELETE = `
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/>
+        <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1z"/>
+    </svg>`;
+
 // --- SIDEBAR LOGIC ---
 function initSidebar() {
     const sidebar = document.getElementById('sidebar');
@@ -297,6 +315,7 @@ function getDataTablesLang() {
         url: 'https://cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
     };
 }
+
 function renderUsersTable() {
     const isAdmin = hasRole('ADMINISTRADOR');
 
@@ -342,33 +361,25 @@ function renderUsersTable() {
                 searchable: false,
                 render: (d, t, row) => {
                     const adminButtons = isAdmin ? `
-                        <button class="btn btn-outline btn-sm"
+                        <button class="btn btn-sm btn-act-edit"
                                 title="Editar"
                                 onclick="editRecord(${Number(row.id)})">
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                                <path d="M12.146.146a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-10 10a.5.5 0 01-.168.11l-5 2a.5.5 0 01-.65-.65l2-5a.5.5 0 01.11-.168l10-10zM11.207 2.5L13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5z"/>
-                            </svg>
+                            ${ICON_EDIT}
                         </button>
 
-                        <button class="btn btn-outline btn-sm btn-outline-red"
+                        <button class="btn btn-sm btn-act-delete"
                                 title="Eliminar"
                                 onclick="deleteRecord('usuario', ${Number(row.id)}, '${escapeHtml(row.usuario)}')">
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                                <path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/>
-                                <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1z"/>
-                            </svg>
+                            ${ICON_DELETE}
                         </button>
                     ` : '';
 
                     return `
                         <div class="row-actions">
-                            <button class="btn btn-outline btn-sm"
+                            <button class="btn btn-sm btn-act-view"
                                     title="Ver"
                                     onclick="viewRecord(${Number(row.id)})">
-                                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M10.5 8a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
-                                    <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/>
-                                </svg>
+                                ${ICON_VIEW}
                             </button>
                             ${adminButtons}
                         </div>
@@ -434,32 +445,25 @@ function renderServersTable() {
                 searchable: false,
                 render: (d, t, row) => {
                     const editBtns = canManage ? `
-                        <button class="btn btn-outline btn-sm"
+                        <button class="btn btn-sm btn-act-edit"
                                 title="Editar"
                                 onclick="editServer(${Number(row.id)})">
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                                <path d="M12.146.146a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-10 10a.5.5 0 01-.168.11l-5 2a.5.5 0 01-.65-.65l2-5a.5.5 0 01.11-.168l10-10z"/>
-                            </svg>
+                            ${ICON_EDIT}
                         </button>
 
-                        <button class="btn btn-outline btn-sm btn-outline-red"
+                        <button class="btn btn-sm btn-act-delete"
                                 title="Eliminar"
                                 onclick="deleteRecord('servidor', ${Number(row.id)}, '${escapeHtml(row.nombre)}')">
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                                <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1z"/>
-                            </svg>
+                            ${ICON_DELETE}
                         </button>
                     ` : '';
 
                     return `
                         <div class="row-actions">
-                            <button class="btn btn-outline btn-sm"
+                            <button class="btn btn-sm btn-act-view"
                                     title="Ver"
                                     onclick="viewServer(${Number(row.id)})">
-                                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M10.5 8a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
-                                    <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8z"/>
-                                </svg>
+                                ${ICON_VIEW}
                             </button>
                             ${editBtns}
                         </div>
@@ -692,12 +696,13 @@ window.showAlert = (msg) => {
 window.closeAlert = () => {
     window.closeModal('modalAlert');
 };
+
 // --- CRUD USUARIOS ---
 
 window.openCreateUserModal = () => {
     document.getElementById('editId').value = '';
     document.getElementById('formCreate').reset();
-    document.getElementById('modalCreateTitle').textContent = 'NUEVO_USUARIO.exe';
+    document.getElementById('modalCreateTitle').textContent = '👤 NUEVO USUARIO';
     document.getElementById('fPasswordLabel').textContent = '> CONTRASEÑA';
     document.getElementById('fPassword').placeholder = 'Mínimo 6 caracteres';
 
