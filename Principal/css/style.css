@@ -2484,3 +2484,87 @@ table.dataTable tbody td { padding: 8px 12px !important; }
 .mon-body { padding: 10px 18px 0; }
 .mon-bar-row { margin-bottom: 6px; }
 .mon-meta { margin: 4px 0 8px; }
+
+
+
+/* ══════════════════════════════════════════════
+   COMPASS BANK & TRUST
+   PERFILES Y ROLES DEL SISTEMA
+   ══════════════════════════════════════════════ */
+
+/* ROOT - SUPERUSUARIO */
+.badge-root {
+    background: rgba(180, 110, 255, 0.15);
+    color: #c996ff;
+    border: 1px solid #c996ff;
+    box-shadow: 0 0 8px rgba(180, 110, 255, 0.20);
+}
+
+/* ADMINISTRADOR - VERDE NEÓN */
+.badge-administrador {
+    background: rgba(0, 255, 65, 0.15);
+    color: var(--neon-green);
+    border: 1px solid var(--neon-green);
+    box-shadow: 0 0 8px rgba(0, 255, 65, 0.20);
+}
+
+/* USUARIO - CELESTE */
+.badge-usuario {
+    background: rgba(0, 255, 255, 0.15);
+    color: var(--neon-cyan);
+    border: 1px solid var(--neon-cyan);
+    box-shadow: 0 0 8px rgba(0, 255, 255, 0.20);
+}
+
+/* EFECTO HOVER PARA LOS PERFILES */
+.badge-root,
+.badge-administrador,
+.badge-usuario {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.badge-root:hover {
+    background: rgba(180, 110, 255, 0.25);
+    box-shadow: 0 0 14px rgba(180, 110, 255, 0.5);
+}
+
+.badge-administrador:hover {
+    background: rgba(0, 255, 65, 0.25);
+    box-shadow: 0 0 14px rgba(0, 255, 65, 0.5);
+}
+
+.badge-usuario:hover {
+    background: rgba(0, 255, 255, 0.25);
+    box-shadow: 0 0 14px rgba(0, 255, 255, 0.5);
+}
+/* =====================================================
+   COMPASS BANK - COLORES DE ROLES
+===================================================== */
+
+.badge-root {
+    color: #c996ff !important;
+    background: rgba(153, 102, 255, 0.15) !important;
+    border: 1px solid #c996ff !important;
+    box-shadow: 0 0 8px rgba(153, 102, 255, 0.35);
+}
+
+.badge-administrador {
+    color: #00ff9d !important;
+    background: rgba(0, 255, 157, 0.12) !important;
+    border: 1px solid #00ff9d !important;
+    box-shadow: 0 0 8px rgba(0, 255, 157, 0.30);
+}
+
+.badge-usuario {
+    color: #00d9ff !important;
+    background: rgba(0, 217, 255, 0.12) !important;
+    border: 1px solid #00d9ff !important;
+    box-shadow: 0 0 8px rgba(0, 217, 255, 0.30);
+}

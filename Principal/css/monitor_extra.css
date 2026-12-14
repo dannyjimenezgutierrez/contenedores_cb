@@ -1,0 +1,76 @@
+/* COMPASS BANK & TRUST - Paneles extra del dashboard (tráfico de red / contenedores) */
+
+.dash-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.net-body {
+    padding: 14px 16px;
+}
+
+.net-rates {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 10px;
+}
+
+.net-rate span {
+    display: block;
+    font-size: 11px;
+    opacity: .7;
+    letter-spacing: 1px;
+}
+
+.net-rate b {
+    font-size: 20px;
+}
+
+.net-rx {
+    color: #00ff41;
+}
+
+.net-tx {
+    color: #5ca6dc;
+}
+
+.net-spark {
+    width: 100%;
+    height: 60px;
+    display: block;
+}
+
+.net-spark polyline {
+    fill: none;
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+}
+
+.net-spark .rx {
+    stroke: #00ff41;
+}
+
+.net-spark .tx {
+    stroke: #5ca6dc;
+}
+
+.ct-scroll {
+    max-height: 170px;
+    overflow-y: auto;
+}
+
+/* ── Tarjetas del módulo USUARIOS: forzar visibilidad y layout ── */
+#sec-usuarios .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+#sec-usuarios .stat-card {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}

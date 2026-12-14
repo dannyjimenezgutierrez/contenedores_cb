@@ -38,6 +38,7 @@ function e(string $value): string
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="img/favicon.ico" rel="icon">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/monitor_extra.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
 </head>
 
@@ -139,12 +140,12 @@ function e(string $value): string
                     <span></span><span></span><span></span>
                 </button>
                 <div class="breadcrumb">
-                    
+
 
                      <button class="btn btn-sm" style="background: transparent; border: 1px solid #ec5b5b; color: #ec5b5b;; padding: 6px 4px; border-radius: 4px; cursor: pointer;">
                         <span><h3>DEPARTAMENTO TECNOLOGIA</h3></span>
                     </button>
-                    
+
                     <button class="btn btn-outline btn-sm" onclick="goToSection('auditoria')">CONTENEDORES</button>
 
                     <button class="btn btn-sm" style="background: transparent; border: 1px solid #5ca6dc; color: #5ca6dc; padding: 6px 4px; border-radius: 4px; cursor: pointer;">
@@ -264,7 +265,7 @@ function e(string $value): string
                     </div>
                 </div>
 
-                <!-- PANELES 2x2: INFRAESTRUCTURA / EVENTOS / HTOP / PING -->
+                <!-- PANELES: INFRAESTRUCTURA / EVENTOS / HTOP / (PING + TRÁFICO + CONTENEDORES) -->
                 <div class="dashboard-overview-grid">
 
                     <!-- RESUMEN INFRAESTRUCTURA -->
@@ -305,7 +306,7 @@ function e(string $value): string
                     <div class="table-card">
                         <div class="table-header">
                             <div class="table-title">
-                                <span>MONITOR_EQUIPO (HTOP)</span>
+                                <span>MONITOR EQUIPO </span>
                             </div>
                             <span class="table-count" id="htopUptime">uptime: --</span>
                         </div>
@@ -331,27 +332,72 @@ function e(string $value): string
                         </div>
                     </div>
 
-                    <!-- CONEXIÓN DE RED (PING) -->
-                    <div class="table-card">
-                        <div class="table-header">
-                            <div class="table-title">
-                                <span>CONEXIÓN_RED (PING)</span>
+                    <!-- COLUMNA DERECHA: PING + TRÁFICO DE RED + CONTENEDORES -->
+                    <div class="dash-col">
+
+                        <!-- CONEXIÓN DE RED (PING) -->
+                        <div class="table-card">
+                            <div class="table-header">
+                                <div class="table-title">
+                                    <span>CONEXIÓN RED</span>
+                                </div>
+                                <span class="table-count" id="pingStamp">--</span>
                             </div>
-                            <span class="table-count" id="pingStamp">--</span>
+                            <div class="table-wrap">
+                                <table class="cyber-table">
+                                    <thead>
+                                        <tr>
+                                            <th>DESTINO</th>
+                                            <th>IP</th>
+                                            <th>LATENCIA</th>
+                                            <th>ESTADO</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pingBody"></tbody>
+                                </table>
+                            </div>
                         </div>
-                        <div class="table-wrap">
-                            <table class="cyber-table">
-                                <thead>
-                                    <tr>
-                                        <th>DESTINO</th>
-                                        <th>IP</th>
-                                        <th>LATENCIA</th>
-                                        <th>ESTADO</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="pingBody"></tbody>
-                            </table>
+
+                        <!-- TRÁFICO DE RED EN TIEMPO REAL -->
+                        <div class="table-card">
+                            <div class="table-header">
+                                <div class="table-title">
+                                    <span>TRÁFICO DE RED</span>
+                                </div>
+                                <span class="table-count" id="netStamp">midiendo...</span>
+                            </div>
+                            <div class="net-body">
+                                <div class="net-rates">
+                                    <div class="net-rate"><span>▼ DESCARGA</span><b class="net-rx" id="netRx">0 B/s</b></div>
+                                    <div class="net-rate"><span>▲ SUBIDA</span><b class="net-tx" id="netTx">0 B/s</b></div>
+                                </div>
+                                <svg class="net-spark" id="netSpark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+                            </div>
                         </div>
+
+                        <!-- CONTENEDORES EN VIVO -->
+                        <div class="table-card">
+                            <div class="table-header">
+                                <div class="table-title">
+                                    <span>CONTENEDORES EN VIVO</span>
+                                </div>
+                                <span class="table-count" id="ctCount">--</span>
+                            </div>
+                            <div class="table-wrap ct-scroll">
+                                <table class="cyber-table">
+                                    <thead>
+                                        <tr>
+                                            <th>NOMBRE</th>
+                                            <th>ESTADO</th>
+                                            <th>CPU%</th>
+                                            <th>MEM%</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ctBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
@@ -421,6 +467,61 @@ function e(string $value): string
                             </thead>
                             <tbody id="tableBody"></tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- TARJETAS DE RESUMEN DE USUARIOS -->
+                <div class="stat-grid" style="margin-top: 16px;">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 8a3 3 0 100-6 3 3 0 000 6zM14 14s1 0 1-1-1-4-7-4-7 3-7 4 1 1 1 1h12z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">USUARIOS REGISTRADOS</span>
+                            <span class="stat-value" id="uStatTotal">0</span>
+                            <span class="stat-delta up">registrados</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-yellow">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1L2 3v5c0 3.5 2.5 6.7 6 7.9C11.5 14.7 14 11.5 14 8V3L8 1z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">ADMINISTRADORES</span>
+                            <span class="stat-value" id="uStatAdmin">0</span>
+                            <span class="stat-delta up">con acceso total</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-cyan">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M13.854 3.646a.5.5 0 010 .708l-7 7a.5.5 0 01-.708 0l-3.5-3.5a.5.5 0 11.708-.708L6.5 10.293l6.646-6.647a.5.5 0 01.708 0z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">ACTIVOS</span>
+                            <span class="stat-value" id="uStatActivos">0</span>
+                            <span class="stat-delta up">habilitados</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-red">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1a3 3 0 00-3 3v3H4a1 1 0 00-1 1v6a1 1 0 001 1h8a1 1 0 001-1V8a1 1 0 00-1-1h-1V4a3 3 0 00-3-3zm2 6H6V4a2 2 0 114 0v3z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">BLOQUEADOS</span>
+                            <span class="stat-value" id="uStatBloq">0</span>
+                            <span class="stat-delta up">sin acceso</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -758,7 +859,10 @@ function e(string $value): string
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="js/admin.js"></script>
+    <script src="js/api_debug.js"></script>
     <script src="js/monitor.js"></script>
+    <script src="js/monitor_extra.js"></script>
+    <script src="js/usuarios_stats.js"></script>
 </body>
 
 </html>

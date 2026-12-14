@@ -1,83 +1,107 @@
 <?php
 declare(strict_types=1);
+
 require_once __DIR__ . '/helpers.php';
 startSecureSession();
+
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isset($_SESSION['usuario']) || !is_array($_SESSION['usuario'])) {
+if (!isset($_SESSION['usuario'])) {
     http_response_code(401);
     echo json_encode(['error' => 'No autorizado']);
     exit;
 }
 
-// Leer roles ANTES de cerrar la sesión
-$roles = is_array($_SESSION['usuario']['roles'] ?? null) ? $_SESSION['usuario']['roles'] : [];
-session_write_close();
-
-// Solo ADMINISTRADOR y OPERADOR (quita este bloque si todos pueden verlo)
-if (!array_intersect(['ADMINISTRADOR', 'OPERADOR'], $roles)) {
-    http_response_code(403);
-    echo json_encode(['error' => 'Sin permisos']);
+if (!function_exists('shell_exec')) {
+    echo json_encode(['error' => 'shell_exec deshabilitado en php.ini']);
     exit;
 }
 
-if (!is_readable('/proc/stat')) {
-    http_response_code(501);
-    echo json_encode(['error' => 'Solo disponible en Linux']);
-    exit;
-}
-
-function cpuTimes(): array
+function sh(string $cmd): string
 {
-    $l = explode(' ', preg_replace('/\s+/', ' ', trim(file('/proc/stat')[0])));
-    $v = array_map('intval', array_slice($l, 1, 8));
-    return [array_sum($v), $v[3] + $v[4]]; // total, idle+iowait
+    return trim((string) shell_exec(
+        'export PATH="$PATH:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"; ' . $cmd . ' 2>/dev/null'
+    ));
 }
 
-[$t1, $i1] = cpuTimes();
-usleep(250000);
-[$t2, $i2] = cpuTimes();
-$dt = max(1, $t2 - $t1);
-$cpu = round((1 - (($i2 - $i1) / $dt)) * 100, 1);
+$isMac = PHP_OS_FAMILY === 'Darwin';
+$cpu = 0.0;
+$mem = 0.0;
+$swap = 0.0;
+$uptime = '--';
 
-$mem = [];
-foreach (file('/proc/meminfo') as $line) {
-    if (preg_match('/^(\w+):\s+(\d+)/', $line, $m)) {
-        $mem[$m[1]] = (int) $m[2];
+if ($isMac) {
+    // CPU (2 muestras; la primera de top en Mac no es confiable)
+    $line = sh('top -l 2 -n 0 -s 1 | grep "CPU usage" | tail -1');
+    if (preg_match('/([\d.]+)% idle/', $line, $m)) {
+        $cpu = round(100 - (float) $m[1], 1);
     }
+
+    // Memoria
+    $total = (float) sh('sysctl -n hw.memsize');
+    $vm = sh('vm_stat');
+    $page = preg_match('/page size of (\d+) bytes/', $vm, $ps) ? (float) $ps[1] : 16384.0;
+    $pages = function (string $k) use ($vm): float {
+        return preg_match('/' . $k . ':\s+(\d+)\./', $vm, $m) ? (float) $m[1] : 0.0;
+    };
+    $used = ($pages('Pages active') + $pages('Pages wired down') + $pages('Pages occupied by compressor')) * $page;
+    $mem = $total > 0 ? round($used / $total * 100, 1) : 0.0;
+
+    // Swap
+    $sw = sh('sysctl -n vm.swapusage');
+    if (preg_match('/total = ([\d.]+)M\s+used = ([\d.]+)M/', $sw, $m) && (float) $m[1] > 0) {
+        $swap = round((float) $m[2] / (float) $m[1] * 100, 1);
+    }
+
+    // Uptime
+    $up = sh('uptime');
+    $uptime = preg_match('/up (.*?),\s+\d+ users?/', $up, $m) ? trim($m[1]) : '--';
+
+    $psOut = sh('ps -Aro pid,user,%cpu,%mem,comm | head -n 11');
+} else {
+    // CPU
+    $line = sh('top -bn2 -d0.5 | grep "Cpu(s)" | tail -1');
+    if (preg_match('/([\d.,]+)\s*id/', $line, $m)) {
+        $cpu = round(100 - (float) str_replace(',', '.', $m[1]), 1);
+    }
+
+    // Memoria y swap
+    $mi = (string) @file_get_contents('/proc/meminfo');
+    $kb = function (string $k) use ($mi): float {
+        return preg_match('/' . $k . ':\s+(\d+)/', $mi, $m) ? (float) $m[1] : 0.0;
+    };
+    $mt = $kb('MemTotal');
+    $mem = $mt > 0 ? round(($mt - $kb('MemAvailable')) / $mt * 100, 1) : 0.0;
+    $st = $kb('SwapTotal');
+    $swap = $st > 0 ? round(($st - $kb('SwapFree')) / $st * 100, 1) : 0.0;
+
+    $uptime = str_replace('up ', '', sh('uptime -p'));
+    $psOut = sh('ps -eo pid,user,%cpu,%mem,comm --sort=-%cpu | head -n 11');
 }
-$memTotal  = max(1, $mem['MemTotal'] ?? 1);
-$memUsed   = $memTotal - ($mem['MemAvailable'] ?? 0);
-$swapTotal = $mem['SwapTotal'] ?? 0;
-$swapUsed  = $swapTotal - ($mem['SwapFree'] ?? 0);
 
-$load = sys_getloadavg() ?: [0, 0, 0];
-$up   = (int) explode(' ', trim((string) file_get_contents('/proc/uptime')))[0];
-
-// Comandos FIJOS: no reciben ningún parámetro del usuario
-$out = [];
-@exec('ps -eo pid,user:12,pcpu,pmem,comm --sort=-pcpu --no-headers 2>/dev/null | head -n 10', $out);
+// Procesos
 $procs = [];
-foreach ($out as $row) {
+foreach (array_slice(explode("\n", $psOut), 1) as $row) {
     $p = preg_split('/\s+/', trim($row), 5);
-    if (count($p) === 5) {
+    if (is_array($p) && count($p) === 5) {
         $procs[] = [
-            'pid'  => (int) $p[0],
+            'pid'  => $p[0],
             'user' => $p[1],
             'cpu'  => (float) $p[2],
             'mem'  => (float) $p[3],
-            'cmd'  => $p[4],
+            'cmd'  => basename($p[4]),
         ];
     }
 }
-$total = (int) trim((string) @shell_exec('ps -e --no-headers | wc -l'));
+
+$load = function_exists('sys_getloadavg') ? (sys_getloadavg() ?: [0, 0, 0]) : [0, 0, 0];
 
 echo json_encode([
     'cpu'    => $cpu,
-    'mem'    => round($memUsed / $memTotal * 100, 1),
-    'swap'   => $swapTotal ? round($swapUsed / $swapTotal * 100, 1) : 0,
-    'load'   => array_map(fn($x) => round($x, 2), $load),
-    'uptime' => sprintf('%dd %02dh %02dm', intdiv($up, 86400), intdiv($up % 86400, 3600), intdiv($up % 3600, 60)),
-    'tasks'  => $total,
+    'mem'    => $mem,
+    'swap'   => $swap,
+    'uptime' => $uptime,
+    'load'   => array_map(fn($v) => number_format((float) $v, 2), $load),
+    'tasks'  => max(0, (int) sh('ps -A | wc -l') - 1),
     'procs'  => $procs,
 ]);
