@@ -513,5 +513,3 @@ Centralización · Administración · Monitoreo · Trazabilidad
 </div>
 </p>
 
-
-ot, microservicios y Azure
