@@ -139,15 +139,17 @@ function e(string $value): string
                     <span></span><span></span><span></span>
                 </button>
                 <div class="breadcrumb">
-                    <span class="bc-root">COMPASS_BANK</span>
-                    <span class="bc-sep">&gt;</span>
+                    
+
+                     <button class="btn btn-sm" style="background: transparent; border: 1px solid #ec5b5b; color: #ec5b5b;; padding: 6px 4px; border-radius: 4px; cursor: pointer;">
+                        <span><h3>DEPARTAMENTO TECNOLOGIA</h3></span>
+                    </button>
+                    
                     <button class="btn btn-outline btn-sm" onclick="goToSection('auditoria')">CONTENEDORES</button>
 
-
-<button class="btn btn-sm" style="background: transparent; border: 1px solid #5ca6dc; color: #5ca6dc; Ípadding: 6px 4px; border-radius: 4px; cursor: pointer;">
-    <span> <H3>COMPASS BANK & TRUST</H3></span>
-</button>
-                    
+                    <button class="btn btn-sm" style="background: transparent; border: 1px solid #5ca6dc; color: #5ca6dc; padding: 6px 4px; border-radius: 4px; cursor: pointer;">
+                        <span><h3>COMPASS BANK &amp; TRUST</h3></span>
+                    </button>
                 </div>
             </div>
 
@@ -198,15 +200,14 @@ function e(string $value): string
 
                 <div class="section-header">
                     <div>
-                        
-<button class="btn btn-sm" style="background: transparent; border: 1px solid #eee026; color: #eee026;padding: 7px 10px; border-radius: 4px; cursor: pointer;">
-    <span> <H3>PRINCIPAL</H3></span>
-</button>
+                        <button class="btn btn-sm" style="background: transparent; border: 1px solid #eee026; color: #eee026; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
+                            <span><h3>PRINCIPAL</h3></span>
+                        </button>
                         Vista general del sistema — Base de datos compass_bank
                     </div>
                 </div>
 
-                <!-- STAT CARDS A LO LARGO -->
+                <!-- STAT CARDS -->
                 <div class="stat-grid">
                     <div class="stat-card">
                         <div class="stat-icon stat-icon-green">
@@ -263,8 +264,10 @@ function e(string $value): string
                     </div>
                 </div>
 
-                <!-- PANEL RESUMEN RESPONSIVE A LO LARGO -->
+                <!-- PANELES 2x2: INFRAESTRUCTURA / EVENTOS / HTOP / PING -->
                 <div class="dashboard-overview-grid">
+
+                    <!-- RESUMEN INFRAESTRUCTURA -->
                     <div class="table-card">
                         <div class="table-header">
                             <div class="table-title">
@@ -275,10 +278,11 @@ function e(string $value): string
                         <div class="env-summary-list" id="envSummaryList"></div>
                     </div>
 
+                    <!-- ÚLTIMOS EVENTOS -->
                     <div class="table-card">
                         <div class="table-header">
                             <div class="table-title">
-                                <span> ÚLTIMOS EVENTOS</span>
+                                <span>ÚLTIMOS EVENTOS</span>
                             </div>
                             <button class="btn btn-outline btn-sm" onclick="goToSection('auditoria')">VER_AUDITORÍA</button>
                         </div>
@@ -296,6 +300,60 @@ function e(string $value): string
                             </table>
                         </div>
                     </div>
+
+                    <!-- MONITOR DEL EQUIPO (HTOP) -->
+                    <div class="table-card">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <span>MONITOR_EQUIPO (HTOP)</span>
+                            </div>
+                            <span class="table-count" id="htopUptime">uptime: --</span>
+                        </div>
+                        <div class="mon-body">
+                            <div class="mon-bar-row"><span>CPU</span><div class="mon-bar"><div id="barCpu"></div></div><b id="valCpu">0%</b></div>
+                            <div class="mon-bar-row"><span>MEM</span><div class="mon-bar"><div id="barMem"></div></div><b id="valMem">0%</b></div>
+                            <div class="mon-bar-row"><span>SWAP</span><div class="mon-bar"><div id="barSwap"></div></div><b id="valSwap">0%</b></div>
+                            <div class="mon-meta">LOAD: <span id="htopLoad">--</span> · PROCESOS: <span id="htopTasks">--</span></div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr>
+                                        <th>PID</th>
+                                        <th>USUARIO</th>
+                                        <th>CPU%</th>
+                                        <th>MEM%</th>
+                                        <th>COMANDO</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="htopBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- CONEXIÓN DE RED (PING) -->
+                    <div class="table-card">
+                        <div class="table-header">
+                            <div class="table-title">
+                                <span>CONEXIÓN_RED (PING)</span>
+                            </div>
+                            <span class="table-count" id="pingStamp">--</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="cyber-table">
+                                <thead>
+                                    <tr>
+                                        <th>DESTINO</th>
+                                        <th>IP</th>
+                                        <th>LATENCIA</th>
+                                        <th>ESTADO</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pingBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
                 </div>
 
             </section>
@@ -304,22 +362,12 @@ function e(string $value): string
             <section class="section" id="sec-usuarios">
                 <div class="section-header">
                     <div>
-
-<button class="btn btn-sm" style="background: transparent; border: 1px solid #eee026; color: #eee026; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
-   <H3>USUARIOS</H3>
-</button>
-
-
-                        
-
-                        
-                        
+                        <button class="btn btn-sm" style="background: transparent; border: 1px solid #eee026; color: #eee026; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
+                            <h3>USUARIOS</h3>
+                        </button>
                     </div>
                     <?php if (in_array('ADMINISTRADOR', $roles, true)): ?>
-                    <button class="btn btn-sm" style="background: transparent; 
-                    border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;" onclick="openCreateUserModal()">
-
-                    
+                    <button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;" onclick="openCreateUserModal()">
                         <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
                             <path
                                 d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z" />
@@ -332,15 +380,10 @@ function e(string $value): string
                 <div class="table-card">
                     <div class="table-header">
                         <div class="table-title">
-                            
-              
-
-<button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
-    <span>MODULO USUARIOS</span>
-</button>
-
-
-<span class="table-count" id="tableCount">0 registros</span>
+                            <button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
+                                <span>MODULO USUARIOS</span>
+                            </button>
+                            <span class="table-count" id="tableCount">0 registros</span>
                         </div>
                         <div class="table-actions">
                             <div class="search-wrap">
@@ -386,11 +429,9 @@ function e(string $value): string
             <section class="section" id="sec-servidores">
                 <div class="section-header">
                     <div>
-                        
-<button class="btn btn-sm" style="background: transparent; border: 1px solid #eee026; color: #eee026; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
-   <H3>SERVIDORES</H3>
-</button>
-                        
+                        <button class="btn btn-sm" style="background: transparent; border: 1px solid #eee026; color: #eee026; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
+                            <h3>SERVIDORES</h3>
+                        </button>
                     </div>
                     <?php if (in_array('ADMINISTRADOR', $roles, true) || in_array('OPERADOR', $roles, true)): ?>
                     <button class="btn btn-primary" onclick="openCreateServerModal()">
@@ -407,8 +448,8 @@ function e(string $value): string
                     <div class="table-header">
                         <div class="table-title">
                             <button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
-    <span>MODULO SERVIDIORES</span>
-</button>
+                                <span>MODULO SERVIDORES</span>
+                            </button>
                             <span class="table-count" id="serversCount">0 registros</span>
                         </div>
                         <div class="table-actions">
@@ -446,19 +487,17 @@ function e(string $value): string
                 <div class="section-header">
                     <div>
                         <button class="btn btn-sm" style="background: transparent; border: 1px solid #eee026; color: #eee026; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
-   <H3>AUDITORIA</H3>
-</button>
-                       
+                            <h3>AUDITORIA</h3>
+                        </button>
                     </div>
                 </div>
 
                 <div class="table-card">
                     <div class="table-header">
                         <div class="table-title">
-
-<button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
-    <span>MODULO AUDITORIA</span>
-</button>
+                            <button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
+                                <span>MODULO AUDITORIA</span>
+                            </button>
                             <span class="table-count" id="auditCount">0 registros</span>
                         </div>
                         <div class="table-actions">
@@ -677,7 +716,7 @@ function e(string $value): string
                     <span class="mtb mtb-yellow"></span>
                     <span class="mtb mtb-green"></span>
                 </div>
-                <span class="modal-title">DETALLE ÍREGISTRO</span>
+                <span class="modal-title">DETALLE REGISTRO</span>
             </div>
             <div class="modal-body" id="modalViewBody"></div>
             <div class="modal-footer">
@@ -698,7 +737,8 @@ function e(string $value): string
                 <div class="modal-alert-icon">
                     <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#00ff41" stroke-width="2">
                         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
                     </svg>
                 </div>
                 <p class="modal-alert-message" id="alertMessage"></p>
@@ -718,6 +758,7 @@ function e(string $value): string
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="js/admin.js"></script>
+    <script src="js/monitor.js"></script>
 </body>
 
 </html>

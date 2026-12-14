@@ -1,4 +1,3 @@
-
 function updateClock() {
     const now = new Date();
     let hours = now.getHours();
@@ -354,10 +353,10 @@ form.addEventListener('submit', async e => {
             ss.classList.add('show');
             glitch();
 
-            // Redirigir al panel de administración después de 2 segundos de lectura
+            // Redirigir cuando termina la animación del candado (~3.6 s)
             setTimeout(() => {
                 window.location.href = redirectUrl;
-            }, 2000);
+            }, 3600);
         }, 200);
     } catch (err) {
         showToast('ERROR DE CONEXIÓN', 'No se pudo comunicar con el servidor de autenticación.');

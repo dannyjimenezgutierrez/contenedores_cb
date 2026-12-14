@@ -35,6 +35,17 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+/** Convierte un texto en sufijo de clase CSS: minúsculas y sin tildes (PRODUCCIÓN -> produccion) */
+function cssSlug(value) {
+    return escapeHtml(
+        String(value ?? '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+    );
+}
+
 function hasRole(...allowed) {
     const roles = Array.isArray(window.CURRENT_SESSION?.roles) ? window.CURRENT_SESSION.roles : [];
     return roles.some(r => allowed.includes(r));
@@ -131,6 +142,11 @@ window.goToSection = (targetSec) => {
 
     setTimeout(adjustActiveTable, 50);
 
+    // Al volver al dashboard, refresca el monitor al instante
+    if (targetSec === 'dashboard' && typeof window.refreshMonitor === 'function') {
+        window.refreshMonitor();
+    }
+
     const sidebar = document.getElementById('sidebar');
     if (sidebar && window.innerWidth <= 1024) {
         sidebar.classList.remove('mobile-open');
@@ -190,6 +206,11 @@ async function loadDashboardData(notify) {
         renderUsersTable();
         renderServersTable();
         renderAuditTable();
+
+        // Refresca también el monitor HTOP / PING (monitor.js)
+        if (typeof window.refreshMonitor === 'function') {
+            window.refreshMonitor();
+        }
 
         if (notify) {
             showToast('Datos sincronizados desde MySQL (compass_bank).');
@@ -253,7 +274,7 @@ function renderPrincipalOverview() {
             return `
                 <div class="env-summary-card">
                     <div class="env-summary-top">
-                        <span class="badge badge-${escapeHtml(String(amb.nombre).toLowerCase())}">
+                        <span class="badge badge-${cssSlug(amb.nombre)}">
                             ${escapeHtml(amb.nombre)}
                         </span>
                         <span class="font-mono text-small text-green">
@@ -281,7 +302,7 @@ function renderPrincipalOverview() {
                     <td><span class="font-bold text-green">${escapeHtml(ev.usuario)}</span></td>
                     <td><span class="font-mono text-small">${escapeHtml(ev.accion)}</span></td>
                     <td>
-                        <span class="status-indicator status-${escapeHtml(String(ev.resultado).toLowerCase())}">
+                        <span class="status-indicator status-${cssSlug(ev.resultado)}">
                             ${escapeHtml(ev.resultado)}
                         </span>
                     </td>
@@ -345,11 +366,11 @@ function renderUsersTable() {
             },
             {
                 data: 'rol',
-                render: d => `<span class="badge badge-${escapeHtml(String(d).split(',')[0].trim().toLowerCase())}">${escapeHtml(d)}</span>`
+                render: d => `<span class="badge badge-${cssSlug(String(d).split(',')[0])}">${escapeHtml(d)}</span>`
             },
             {
                 data: 'estado',
-                render: d => `<span class="status-indicator status-${escapeHtml(String(d).toLowerCase())}">${escapeHtml(d)}</span>`
+                render: d => `<span class="status-indicator status-${cssSlug(d)}">${escapeHtml(d)}</span>`
             },
             {
                 data: 'ultimo_acceso',
@@ -417,7 +438,7 @@ function renderServersTable() {
             },
             {
                 data: 'ambiente',
-                render: d => `<span class="badge badge-${escapeHtml(String(d).toLowerCase())}">${escapeHtml(d)}</span>`
+                render: d => `<span class="badge badge-${cssSlug(d)}">${escapeHtml(d)}</span>`
             },
             {
                 data: 'nombre',
@@ -437,7 +458,7 @@ function renderServersTable() {
             },
             {
                 data: 'estado',
-                render: d => `<span class="status-indicator status-${escapeHtml(String(d).toLowerCase())}">${escapeHtml(d)}</span>`
+                render: d => `<span class="status-indicator status-${cssSlug(d)}">${escapeHtml(d)}</span>`
             },
             {
                 data: null,
@@ -516,7 +537,7 @@ function renderAuditTable() {
             },
             {
                 data: 'resultado',
-                render: d => `<span class="status-indicator status-${escapeHtml(String(d).toLowerCase())}">${escapeHtml(d)}</span>`
+                render: d => `<span class="status-indicator status-${cssSlug(d)}">${escapeHtml(d)}</span>`
             },
             {
                 data: 'direccion_origen',
