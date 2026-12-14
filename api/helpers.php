@@ -1,11 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * COMPASS BANK & TRUST
- * HELPERS GENERALES Y CONTROL DE ACCESO
- */
-
 require_once __DIR__ . '/../config/database.php';
 
 /**
@@ -122,7 +117,6 @@ function isRoot(array $user): bool
  * Validar acceso por rol.
  *
  * Root supera cualquier restricción basada en roles.
- * Los demás usuarios deben tener uno de los roles autorizados.
  */
 function requireRole(array $user, array $allowedRoles): void
 {
@@ -153,13 +147,87 @@ function requireRole(array $user, array $allowedRoles): void
 }
 
 /**
+ * Resolver un permiso individual o heredado.
+ *
+ * Prioridad:
+ * 1. Root tiene acceso total.
+ * 2. Una asignación individual prevalece sobre el rol.
+ * 3. Si no existe asignación individual, se consulta rol_permisos.
+ *
+ * Retorna true si está autorizado y false si está denegado.
+ */
+function resolveUserPermission(
+    PDO $pdo,
+    int $idUsuario,
+    string $permissionCode
+): bool {
+    /*
+     * PRIMERA PRIORIDAD:
+     * Consultar si existe una autorización o denegación individual.
+     */
+    $stmt = $pdo->prepare("
+        SELECT up.permitido
+        FROM usuario_permisos up
+        INNER JOIN permisos p
+            ON p.id_permiso = up.id_permiso
+        WHERE up.id_usuario = :id_usuario
+          AND p.codigo = :codigo
+          AND p.estado = 1
+        LIMIT 1
+    ");
+
+    $stmt->execute([
+        ':id_usuario' => $idUsuario,
+        ':codigo' => $permissionCode,
+    ]);
+
+    $individualPermission = $stmt->fetchColumn();
+
+    /*
+     * Si existe una asignación individual,
+     * esta prevalece sobre los permisos del perfil.
+     */
+    if ($individualPermission !== false) {
+        return (int) $individualPermission === 1;
+    }
+
+    /*
+     * SEGUNDA PRIORIDAD:
+     * No existe excepción individual.
+     * Consultar los permisos heredados del perfil.
+     */
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM usuario_roles ur
+        INNER JOIN roles r
+            ON r.id_rol = ur.id_rol
+        INNER JOIN rol_permisos rp
+            ON rp.id_rol = r.id_rol
+        INNER JOIN permisos p
+            ON p.id_permiso = rp.id_permiso
+        WHERE ur.id_usuario = :id_usuario
+          AND r.estado = 1
+          AND p.estado = 1
+          AND p.codigo = :codigo
+    ");
+
+    $stmt->execute([
+        ':id_usuario' => $idUsuario,
+        ':codigo' => $permissionCode,
+    ]);
+
+    return (int) $stmt->fetchColumn() > 0;
+}
+
+/**
  * Comprobar un permiso específico.
  *
  * Ejemplo:
  * requirePermission($user, 'usuarios.crear');
  *
  * Root tiene acceso automático.
- * Los demás perfiles consultan la relación rol_permisos.
+ * Los demás usuarios consultan primero usuario_permisos
+ * y después rol_permisos.
  */
 function requirePermission(array $user, string $permissionCode): void
 {
@@ -179,27 +247,13 @@ function requirePermission(array $user, string $permissionCode): void
     try {
         $pdo = getAppDatabase();
 
-        $stmt = $pdo->prepare("
-            SELECT COUNT(*)
-            FROM usuario_roles ur
-            INNER JOIN roles r
-                ON r.id_rol = ur.id_rol
-            INNER JOIN rol_permisos rp
-                ON rp.id_rol = r.id_rol
-            INNER JOIN permisos p
-                ON p.id_permiso = rp.id_permiso
-            WHERE ur.id_usuario = :id_usuario
-              AND r.estado = 1
-              AND p.estado = 1
-              AND p.codigo = :codigo
-        ");
+        $authorized = resolveUserPermission(
+            $pdo,
+            (int) $user['id_usuario'],
+            $permissionCode
+        );
 
-        $stmt->execute([
-            ':id_usuario' => (int) $user['id_usuario'],
-            ':codigo' => $permissionCode,
-        ]);
-
-        if ((int) $stmt->fetchColumn() > 0) {
+        if ($authorized) {
             return;
         }
 
@@ -224,7 +278,9 @@ function requirePermission(array $user, string $permissionCode): void
 
 /**
  * Comprobar si el usuario tiene un permiso.
- * Útil cuando se necesita una respuesta booleana.
+ *
+ * Retorna true o false.
+ * Respeta las excepciones individuales y la herencia del rol.
  */
 function hasPermission(array $user, string $permissionCode): bool
 {
@@ -232,33 +288,26 @@ function hasPermission(array $user, string $permissionCode): bool
         return true;
     }
 
+    $permissionCode = trim($permissionCode);
+
+    if ($permissionCode === '') {
+        return false;
+    }
+
     try {
         $pdo = getAppDatabase();
 
-        $stmt = $pdo->prepare("
-            SELECT COUNT(*)
-            FROM usuario_roles ur
-            INNER JOIN roles r
-                ON r.id_rol = ur.id_rol
-            INNER JOIN rol_permisos rp
-                ON rp.id_rol = r.id_rol
-            INNER JOIN permisos p
-                ON p.id_permiso = rp.id_permiso
-            WHERE ur.id_usuario = :id_usuario
-              AND r.estado = 1
-              AND p.estado = 1
-              AND p.codigo = :codigo
-        ");
-
-        $stmt->execute([
-            ':id_usuario' => (int) $user['id_usuario'],
-            ':codigo' => trim($permissionCode),
-        ]);
-
-        return (int) $stmt->fetchColumn() > 0;
+        return resolveUserPermission(
+            $pdo,
+            (int) $user['id_usuario'],
+            $permissionCode
+        );
 
     } catch (Throwable $e) {
-        error_log('COMPASS - Error hasPermission: ' . $e->getMessage());
+        error_log(
+            'COMPASS - Error hasPermission: ' . $e->getMessage()
+        );
+
         return false;
     }
 }

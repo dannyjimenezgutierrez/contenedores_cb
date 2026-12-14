@@ -47,8 +47,21 @@ function cssSlug(value) {
 }
 
 function hasRole(...allowed) {
-    const roles = Array.isArray(window.CURRENT_SESSION?.roles) ? window.CURRENT_SESSION.roles : [];
-    return roles.some(r => allowed.includes(r));
+    const roles = Array.isArray(window.CURRENT_SESSION?.roles)
+        ? window.CURRENT_SESSION.roles
+        : [];
+
+    const normalizedRoles = roles.map(role =>
+        String(role).trim().toUpperCase()
+    );
+
+    const normalizedAllowed = allowed.map(role =>
+        String(role).trim().toUpperCase()
+    );
+
+    return normalizedRoles.some(role =>
+        normalizedAllowed.includes(role)
+    );
 }
 
 function adjustActiveTable() {
@@ -338,7 +351,7 @@ function getDataTablesLang() {
 }
 
 function renderUsersTable() {
-    const isAdmin = hasRole('ADMINISTRADOR');
+    const isAdmin = hasRole('ROOT', 'ADMINISTRADOR');
 
     if (mainTableInstance) {
         mainTableInstance.clear().rows.add(appState.usuarios).draw(false);
@@ -422,7 +435,7 @@ function renderUsersTable() {
 }
 
 function renderServersTable() {
-    const canManage = hasRole('ADMINISTRADOR', 'OPERADOR');
+    const canManage = hasRole('ROOT', 'ADMINISTRADOR');
 
     if (serversTableInstance) {
         serversTableInstance.clear().rows.add(appState.servidores).draw(false);
@@ -806,7 +819,7 @@ window.viewRecord = (id) => {
     };
 
     document.getElementById('btnEditFromView').style.display =
-        hasRole('ADMINISTRADOR') ? 'inline-flex' : 'none';
+    hasRole('ROOT', 'ADMINISTRADOR') ? 'inline-flex' : 'none';
 
     body.innerHTML = `
         <div class="detail-grid">
@@ -940,7 +953,7 @@ window.viewServer = (id) => {
     };
 
     document.getElementById('btnEditFromView').style.display =
-        hasRole('ADMINISTRADOR', 'OPERADOR') ? 'inline-flex' : 'none';
+        hasRole('ROOT', 'ADMINISTRADOR') ? 'inline-flex' : 'none';
 
     body.innerHTML = `
         <div class="detail-grid">

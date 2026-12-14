@@ -412,7 +412,7 @@ function e(string $value): string
                             <h3>USUARIOS</h3>
                         </button>
                     </div>
-                    <?php if (in_array('ADMINISTRADOR', $roles, true)): ?>
+                        <?php if (in_array('ROOT', array_map('strtoupper', $roles), true) || in_array('ADMINISTRADOR', array_map('strtoupper', $roles), true)): ?>
                     <button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;" onclick="openCreateUserModal()">
                         <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
                             <path
