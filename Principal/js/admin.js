@@ -163,11 +163,14 @@ window.goToSection = (targetSec) => {
 
     setTimeout(adjustActiveTable, 50);
 
-    // Al volver al dashboard, refresca el monitor al instante
-    if (targetSec === 'dashboard' && typeof window.refreshMonitor === 'function') {
-        window.refreshMonitor();
-    }
-
+   
+    
+    if (
+    (targetSec === 'dashboard' || targetSec === 'servidores') &&
+    typeof window.refreshMonitor === 'function'
+) {
+    window.refreshMonitor();
+}
     const sidebar = document.getElementById('sidebar');
     if (sidebar && window.innerWidth <= 1024) {
         sidebar.classList.remove('mobile-open');

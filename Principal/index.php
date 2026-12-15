@@ -540,6 +540,29 @@ function e(string $value): string
                         </div>
                     </div>
                 </div>
+
+                <!-- TRÁFICO DE RED - MÓDULO USUARIOS -->
+                <div class="table-card users-network-card" style="margin-top: 16px; width: 100%;">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <span>TRÁFICO DE RED</span>
+                        </div>
+                        <span class="table-count" id="usersNetStamp">midiendo...</span>
+                    </div>
+                    <div class="net-body">
+                        <div class="net-rates">
+                            <div class="net-rate">
+                                <span>▼ DESCARGA</span>
+                                <b class="net-rx" id="usersNetRx">0 B/s</b>
+                            </div>
+                            <div class="net-rate">
+                                <span>▲ SUBIDA</span>
+                                <b class="net-tx" id="usersNetTx">0 B/s</b>
+                            </div>
+                        </div>
+                        <svg class="net-spark" id="usersNetSpark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+                    </div>
+                </div>
             </section>
 
             <!-- ═══════ MÓDULO: SERVIDORES ═══════ -->
@@ -652,7 +675,40 @@ function e(string $value): string
                         </div>
                     </div>
                 </div>
+
+                <!-- MONITOR EQUIPO: CPU / MEM / SWAP -->
+                <div class="table-card" style="margin-top: 16px;">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <span>MONITOR EQUIPO</span>
+                        </div>
+                        <span class="table-count" id="serverMonitorStamp">esperando datos...</span>
+                    </div>
+                    <div class="mon-body">
+                        <div class="mon-bar-row">
+                            <span>CPU</span>
+                            <div class="mon-bar"><div id="serverBarCpu"></div></div>
+                            <b id="serverValCpu">0%</b>
+                        </div>
+                        <div class="mon-bar-row">
+                            <span>MEM</span>
+                            <div class="mon-bar"><div id="serverBarMem"></div></div>
+                            <b id="serverValMem">0%</b>
+                        </div>
+                        <div class="mon-bar-row">
+                            <span>SWAP</span>
+                            <div class="mon-bar"><div id="serverBarSwap"></div></div>
+                            <b id="serverValSwap">0%</b>
+                        </div>
+                    </div>
+                </div>
             </section>
+
+
+
+
+            
+            
 
             <!-- ═══════ MÓDULO: BASES DE DATOS ═══════ -->
             <?php if ($puedeVerBases): ?>
@@ -763,7 +819,37 @@ function e(string $value): string
                             <span class="stat-delta up">sistemas distintos</span>
                         </div>
                     </div>
+
+
+                    
                 </div>
+
+
+                <div class="table-card" style="margin-top: 16px;">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <span>MONITOR EQUIPO</span>
+                        </div>
+                        <span class="table-count" id="serverMonitorStamp">esperando datos...</span>
+                    </div>
+                    <div class="mon-body">
+                        <div class="mon-bar-row">
+                            <span>CPU</span>
+                            <div class="mon-bar"><div id="serverBarCpu"></div></div>
+                            <b id="serverValCpu">0%</b>
+                        </div>
+                        <div class="mon-bar-row">
+                            <span>MEM</span>
+                            <div class="mon-bar"><div id="serverBarMem"></div></div>
+                            <b id="serverValMem">0%</b>
+                        </div>
+                        <div class="mon-bar-row">
+                            <span>SWAP</span>
+                            <div class="mon-bar"><div id="serverBarSwap"></div></div>
+                            <b id="serverValSwap">0%</b>
+                        </div>
+                    </div>
+                    
             </section>
             <?php endif; ?>
 
