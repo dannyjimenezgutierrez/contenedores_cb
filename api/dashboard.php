@@ -54,6 +54,40 @@ try {
          ORDER BY a.id_ambiente ASC, s.id_servidor ASC"
     )->fetchAll();
 
+    // Inventario de bases de datos (solo ROOT). Nunca incluye la clave.
+    $basesDatos = [];
+    $puedeVerBases = isRoot($currentUser);
+
+    if ($puedeVerBases) {
+        try {
+            $basesDatos = $pdo->query(
+                "SELECT
+                    b.id_base AS id,
+                    b.id_ambiente,
+                    a.nombre AS ambiente,
+                    b.id_servidor,
+                    s.nombre AS servidor,
+                    b.sistema,
+                    b.nombre,
+                    b.motor,
+                    b.version,
+                    b.direccion_ip,
+                    b.puerto,
+                    b.usuario_bd,
+                    (b.clave_cifrada IS NOT NULL AND b.clave_cifrada <> '') AS tiene_clave,
+                    b.estado,
+                    b.observaciones
+                 FROM bases_datos b
+                 INNER JOIN ambientes a ON a.id_ambiente = b.id_ambiente
+                 LEFT JOIN servidores s ON s.id_servidor = b.id_servidor
+                 ORDER BY b.id_base ASC"
+            )->fetchAll();
+        } catch (PDOException $e) {
+            // La tabla aún no existe (migración pendiente): el resto del panel sigue funcionando.
+            error_log('dashboard.php: bases_datos no disponible: ' . $e->getMessage());
+        }
+    }
+
     $contenedores = $pdo->query(
         "SELECT
             c.id_contenedor AS id,
@@ -118,9 +152,11 @@ try {
             'contenedores_total' => count($contenedores),
             'contenedores_ejecutando' => $contenedoresActivos,
             'operaciones_total' => $totalOperaciones,
+            'bases_datos_total' => count($basesDatos),
         ],
         'usuarios' => $usuarios,
         'servidores' => $servidores,
+        'bases_datos' => $basesDatos,
         'contenedores' => $contenedores,
         'historial' => $historial,
         'roles' => $roles,

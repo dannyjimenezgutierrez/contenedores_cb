@@ -2439,6 +2439,7 @@ table.dataTable tbody td { padding: 8px 12px !important; }
 
 .row-actions .btn-act-view,
 .row-actions .btn-act-edit,
+.row-actions .btn-act-key,
 .row-actions .btn-act-delete {
     background: transparent !important;
     border: 1px solid currentColor !important;
@@ -2447,6 +2448,7 @@ table.dataTable tbody td { padding: 8px 12px !important; }
 
 .row-actions .btn-act-view:hover,
 .row-actions .btn-act-edit:hover,
+.row-actions .btn-act-key:hover,
 .row-actions .btn-act-delete:hover { transform: translateY(-1px); }
 
 /* VER - celeste */
@@ -2461,6 +2463,19 @@ table.dataTable tbody td { padding: 8px 12px !important; }
 .row-actions .btn-act-edit:hover {
     background: rgba(238, 224, 38, 0.15) !important;
     box-shadow: 0 0 8px rgba(238, 224, 38, 0.6);
+}
+
+/* CLAVE (bases de datos) - violeta */
+.row-actions .btn-act-key { color: #b388ff !important; }
+.row-actions .btn-act-key:hover {
+    background: rgba(179, 136, 255, 0.15) !important;
+    box-shadow: 0 0 8px rgba(179, 136, 255, 0.6);
+}
+.row-actions .btn-act-key:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 /* ELIMINAR - rojo */

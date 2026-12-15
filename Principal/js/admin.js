@@ -1,14 +1,16 @@
 /**
- * COMPASS BANK & TRUST - MÓDULOS PRINCIPAL, USUARIOS, SERVIDORES Y AUDITORÍA
+ * COMPASS BANK & TRUST - MÓDULOS PRINCIPAL, USUARIOS, SERVIDORES, BASES DE DATOS Y AUDITORÍA
  */
 let mainTableInstance = null;
 let serversTableInstance = null;
+let basesTableInstance = null;
 let auditTableInstance = null;
 
 let appState = {
     stats: {},
     usuarios: [],
     servidores: [],
+    bases: [],
     contenedores: [],
     historial: [],
     roles: [],
@@ -72,6 +74,11 @@ function adjustActiveTable() {
 }
 
 // --- ICONOS DE ACCIONES ---
+const ICON_KEY = `
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M0 8a4 4 0 017.465-2H14a.5.5 0 01.354.146l1.5 1.5a.5.5 0 010 .708l-1.5 1.5a.5.5 0 01-.708 0L13 9.207l-.646.647a.5.5 0 01-.708 0L11 9.207l-.646.647a.5.5 0 01-.708 0L9.293 9H7.465A4 4 0 010 8zm4-3a1 1 0 100 2 1 1 0 000-2z" />
+    </svg>`;
+
 const ICON_VIEW = `
     <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
         <path d="M10.5 8a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
@@ -128,6 +135,7 @@ const SECTION_LABELS = {
     dashboard: 'PRINCIPAL',
     usuarios: 'USUARIOS',
     servidores: 'SERVIDORES',
+    basesdatos: 'BASES DE DATOS',
     auditoria: 'AUDITORÍA'
 };
 
@@ -181,6 +189,7 @@ function getActiveTable() {
     switch (appState.activeSection) {
         case 'usuarios': return mainTableInstance;
         case 'servidores': return serversTableInstance;
+        case 'basesdatos': return basesTableInstance;
         case 'auditoria': return auditTableInstance;
         default: return null;
     }
@@ -208,6 +217,7 @@ async function loadDashboardData(notify) {
         appState.stats = data.stats || {};
         appState.usuarios = data.usuarios || [];
         appState.servidores = data.servidores || [];
+        appState.bases = data.bases_datos || [];
         appState.contenedores = data.contenedores || [];
         appState.historial = data.historial || [];
         appState.roles = data.roles || [];
@@ -218,6 +228,7 @@ async function loadDashboardData(notify) {
         populateSelects();
         renderUsersTable();
         renderServersTable();
+        renderBasesTable();
         renderAuditTable();
 
         // Refresca también el monitor HTOP / PING (monitor.js)
@@ -269,6 +280,11 @@ function updateStatsUI() {
 
     document.getElementById('badgeUsuarios').textContent = s.usuarios_total || 0;
     document.getElementById('badgeServidores').textContent = s.servidores_total || 0;
+    document.getElementById('badgeAuditoria').textContent = s.operaciones_total || 0;
+
+    // El menú de Bases de Datos solo existe para ROOT / ADMINISTRADOR / OPERADOR
+    const badgeBases = document.getElementById('badgeBases');
+    if (badgeBases) badgeBases.textContent = s.bases_datos_total || 0;
 }
 
 function renderPrincipalOverview() {
@@ -341,6 +357,23 @@ function populateSelects() {
         ambSelect.innerHTML = appState.ambientes
             .map(a => `<option value="${a.id_ambiente}">${escapeHtml(a.nombre)}</option>`)
             .join('');
+    }
+
+    const baseAmbSelect = document.getElementById('bAmbiente');
+
+    if (baseAmbSelect) {
+        baseAmbSelect.innerHTML = appState.ambientes
+            .map(a => `<option value="${a.id_ambiente}">${escapeHtml(a.nombre)}</option>`)
+            .join('');
+    }
+
+    const baseSrvSelect = document.getElementById('bServidor');
+
+    if (baseSrvSelect) {
+        baseSrvSelect.innerHTML = '<option value="">— Sin servidor asociado —</option>' +
+            appState.servidores
+                .map(sv => `<option value="${sv.id}">${escapeHtml(sv.nombre)} (${escapeHtml(sv.direccion_ip)})</option>`)
+                .join('');
     }
 }
 
@@ -518,6 +551,115 @@ function renderServersTable() {
     });
 }
 
+function updateBasesStats() {
+    const list = appState.bases;
+
+    animateCounter(document.getElementById('bStatTotal'), list.length);
+    animateCounter(document.getElementById('bStatActivas'), list.filter(b => b.estado === 'ACTIVA').length);
+    animateCounter(document.getElementById('bStatMotores'), new Set(list.map(b => String(b.motor).toUpperCase())).size);
+    animateCounter(document.getElementById('bStatSistemas'), new Set(list.map(b => String(b.sistema).toUpperCase())).size);
+}
+
+function renderBasesTable() {
+    // La sección solo se imprime para ROOT / ADMINISTRADOR / OPERADOR
+    if (!document.getElementById('basesTable')) return;
+
+    const canManage = hasRole('ROOT');
+
+    updateBasesStats();
+
+    if (basesTableInstance) {
+        basesTableInstance.clear().rows.add(appState.bases).draw(false);
+        return;
+    }
+
+    basesTableInstance = $('#basesTable').DataTable({
+        data: appState.bases,
+        columns: [
+            {
+                data: 'id',
+                render: d => `<span class="font-mono">#${escapeHtml(d)}</span>`
+            },
+            {
+                data: 'sistema',
+                render: d => `<span class="font-bold">${escapeHtml(d)}</span>`
+            },
+            {
+                data: 'ambiente',
+                render: d => `<span class="badge badge-${cssSlug(d)}">${escapeHtml(d)}</span>`
+            },
+            {
+                data: 'nombre',
+                render: d => `<span class="font-bold text-green">${escapeHtml(d)}</span>`
+            },
+            {
+                data: null,
+                render: (d, t, r) => `<span class="font-mono text-small">${escapeHtml(r.motor)}${r.version ? ' ' + escapeHtml(r.version) : ''}</span>`
+            },
+            {
+                data: null,
+                render: (d, t, r) => `<span class="font-mono">${escapeHtml(r.direccion_ip)}:${escapeHtml(r.puerto)}</span>`
+            },
+            {
+                data: 'usuario_bd',
+                render: d => `<span class="font-mono text-small">${escapeHtml(d)}</span>`
+            },
+            {
+                data: 'estado',
+                render: d => `<span class="status-indicator status-${cssSlug(d)}">${escapeHtml(d)}</span>`
+            },
+            {
+                data: null,
+                orderable: false,
+                searchable: false,
+                render: (d, t, row) => {
+                    const editBtns = canManage ? `
+                        <button class="btn btn-sm btn-act-key"
+                                title="${Number(row.tiene_clave) ? 'Ver clave' : 'Sin clave registrada'}"
+                                ${Number(row.tiene_clave) ? '' : 'disabled'}
+                                onclick="openBaseKey(${Number(row.id)})">
+                            ${ICON_KEY}
+                        </button>
+
+                        <button class="btn btn-sm btn-act-edit"
+                                title="Editar"
+                                onclick="editBase(${Number(row.id)})">
+                            ${ICON_EDIT}
+                        </button>
+
+                        <button class="btn btn-sm btn-act-delete"
+                                title="Eliminar"
+                                onclick="deleteRecord('base de datos', ${Number(row.id)}, '${escapeHtml(row.nombre)}')">
+                            ${ICON_DELETE}
+                        </button>
+                    ` : '';
+
+                    return `
+                        <div class="row-actions">
+                            <button class="btn btn-sm btn-act-view"
+                                    title="Ver"
+                                    onclick="viewBase(${Number(row.id)})">
+                                ${ICON_VIEW}
+                            </button>
+                            ${editBtns}
+                        </div>
+                    `;
+                }
+            }
+        ],
+        language: getDataTablesLang(),
+        pageLength: 6,
+        dom: '<"top"f>rt<"bottom"ip><"clear">',
+        drawCallback: function () {
+            const el = document.getElementById('basesCount');
+
+            if (el && basesTableInstance) {
+                el.textContent = `${basesTableInstance.page.info().recordsTotal} registros`;
+            }
+        }
+    });
+}
+
 function renderAuditTable() {
     if (auditTableInstance) {
         auditTableInstance.clear().rows.add(appState.historial).draw(false);
@@ -640,6 +782,7 @@ function initSearch() {
     const globalSearch = document.getElementById('globalSearch');
     const usersSearch = document.getElementById('usersSearch');
     const serversSearch = document.getElementById('serversSearch');
+    const basesSearch = document.getElementById('basesSearch');
     const auditSearch = document.getElementById('auditSearch');
 
     if (globalSearch) {
@@ -663,6 +806,14 @@ function initSearch() {
         serversSearch.addEventListener('input', (e) => {
             if (serversTableInstance) {
                 serversTableInstance.search(e.target.value).draw();
+            }
+        });
+    }
+
+    if (basesSearch) {
+        basesSearch.addEventListener('input', (e) => {
+            if (basesTableInstance) {
+                basesTableInstance.search(e.target.value).draw();
             }
         });
     }
@@ -700,6 +851,9 @@ window.closeModal = (id) => {
     const modal = document.getElementById(id);
 
     if (!modal) return;
+
+    // La clave mostrada nunca queda en pantalla al cerrar el modal
+    if (id === 'modalClave' && typeof clearBaseKey === 'function') clearBaseKey();
 
     modal.classList.remove('show');
     clearTimeout(modal._closeTimer);
@@ -1002,6 +1156,186 @@ window.viewServer = (id) => {
     showModal('modalView');
 };
 
+// --- CRUD BASES DE DATOS ---
+
+window.openCreateBaseModal = () => {
+    document.getElementById('editBaseId').value = '';
+    document.getElementById('formBase').reset();
+    document.getElementById('bPuerto').value = 3306;
+    document.getElementById('bClaveHint').textContent = 'Se guarda cifrada.';
+    document.getElementById('modalBaseTitle').textContent = 'NUEVA_BASE_DE_DATOS.exe';
+
+    showModal('modalBase');
+};
+
+window.editBase = (id) => {
+    const b = appState.bases.find(x => Number(x.id) === Number(id));
+
+    if (!b) return;
+
+    document.getElementById('editBaseId').value = b.id;
+    document.getElementById('bSistema').value = b.sistema || '';
+    document.getElementById('bAmbiente').value = b.id_ambiente;
+    document.getElementById('bNombre').value = b.nombre || '';
+    document.getElementById('bServidor').value = b.id_servidor || '';
+    document.getElementById('bMotor').value = b.motor || '';
+    document.getElementById('bVersion').value = b.version || '';
+    document.getElementById('bIp').value = b.direccion_ip || '';
+    document.getElementById('bPuerto').value = b.puerto || 3306;
+    document.getElementById('bUsuario').value = b.usuario_bd || '';
+    document.getElementById('bClave').value = '';
+    document.getElementById('bClaveHint').textContent = Number(b.tiene_clave)
+        ? 'Dejar vacío para conservar la clave actual.'
+        : 'Sin clave registrada. Se guarda cifrada.';
+    document.getElementById('bEstado').value = b.estado || 'ACTIVA';
+    document.getElementById('bObs').value = b.observaciones || '';
+    document.getElementById('modalBaseTitle').textContent = `EDITAR_${b.nombre}.exe`;
+
+    showModal('modalBase');
+};
+
+window.saveBase = async () => {
+    const id = document.getElementById('editBaseId').value.trim();
+
+    const payload = {
+        id: id ? Number(id) : undefined,
+        sistema: document.getElementById('bSistema').value.trim(),
+        id_ambiente: Number(document.getElementById('bAmbiente').value),
+        nombre: document.getElementById('bNombre').value.trim(),
+        id_servidor: Number(document.getElementById('bServidor').value) || 0,
+        motor: document.getElementById('bMotor').value.trim(),
+        version: document.getElementById('bVersion').value.trim(),
+        direccion_ip: document.getElementById('bIp').value.trim(),
+        puerto: Number(document.getElementById('bPuerto').value),
+        usuario_bd: document.getElementById('bUsuario').value.trim(),
+        clave: document.getElementById('bClave').value,
+        estado: document.getElementById('bEstado').value,
+        observaciones: document.getElementById('bObs').value.trim()
+    };
+
+    try {
+        const res = await fetch('../api/bases_datos.php', {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+            showToast(data.error || 'No se pudo guardar la base de datos.');
+            return;
+        }
+
+        document.getElementById('bClave').value = '';
+        closeModal('modalBase');
+        showToast(data.mensaje || 'Base de datos guardada.');
+
+        await loadDashboardData(false);
+
+    } catch {
+        showToast('Error de comunicación al guardar la base de datos.');
+    }
+};
+
+let keyTimer = null;
+
+function clearBaseKey() {
+    const out = document.getElementById('claveValor');
+
+    if (out) out.textContent = '••••••••';
+    clearTimeout(keyTimer);
+}
+
+window.openBaseKey = async (id) => {
+    const b = appState.bases.find(x => Number(x.id) === Number(id));
+
+    if (!b) return;
+
+    // Cierra el detalle si venía de ahí (la clave nunca queda en dos modales)
+    closeModal('modalView');
+
+    document.getElementById('claveBase').textContent = b.nombre;
+    document.getElementById('claveHost').textContent = `${b.direccion_ip}:${b.puerto}`;
+    document.getElementById('claveUsuario').textContent = b.usuario_bd;
+    clearBaseKey();
+
+    try {
+        const res = await fetch('../api/bases_datos.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accion: 'revelar', id: Number(id) })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+            showToast(data.error || 'No se pudo obtener la clave.');
+            return;
+        }
+
+        document.getElementById('claveValor').textContent = data.clave;
+        showModal('modalClave');
+
+        // Se oculta sola a los 30 segundos
+        keyTimer = setTimeout(clearBaseKey, 30000);
+
+        // La consulta quedó en auditoría: refresca el contador
+        loadDashboardData(false);
+
+    } catch {
+        showToast('Error de comunicación al consultar la clave.');
+    }
+};
+
+window.copyBasePassword = async () => {
+    const out = document.getElementById('claveValor');
+
+    if (!out || out.textContent === '••••••••') return;
+
+    try {
+        await navigator.clipboard.writeText(out.textContent);
+        showToast('Clave copiada al portapapeles.');
+    } catch {
+        showToast('No se pudo copiar; selecciónela y copie manualmente.');
+    }
+};
+
+window.viewBase = (id) => {
+    const b = appState.bases.find(x => Number(x.id) === Number(id));
+    const body = document.getElementById('modalViewBody');
+
+    if (!body || !b) return;
+
+    appState.viewingItem = { type: 'base', id: Number(b.id) };
+
+    const canManage = hasRole('ROOT');
+
+    document.getElementById('btnEditFromView').style.display = canManage ? 'inline-flex' : 'none';
+
+    const claveHtml = Number(b.tiene_clave)
+        ? `<span class="font-mono">••••••••</span> <button class="btn btn-sm btn-outline" onclick="openBaseKey(${Number(b.id)})">[ VER CLAVE ]</button>`
+        : '<span>Sin clave registrada</span>';
+
+    body.innerHTML = `
+        <div class="detail-grid">
+            <div class="detail-item"><label>ID</label><span>#${escapeHtml(b.id)}</span></div>
+            <div class="detail-item"><label>SISTEMA</label><span>${escapeHtml(b.sistema)}</span></div>
+            <div class="detail-item"><label>AMBIENTE</label><span>${escapeHtml(b.ambiente)}</span></div>
+            <div class="detail-item"><label>BASE DE DATOS</label><span>${escapeHtml(b.nombre)}</span></div>
+            <div class="detail-item"><label>MOTOR</label><span>${escapeHtml(b.motor)}${b.version ? ' ' + escapeHtml(b.version) : ''}</span></div>
+            <div class="detail-item"><label>IP : PUERTO</label><span>${escapeHtml(b.direccion_ip)}:${escapeHtml(b.puerto)}</span></div>
+            <div class="detail-item"><label>SERVIDOR</label><span>${escapeHtml(b.servidor || 'No asociado')}</span></div>
+            <div class="detail-item"><label>USUARIO</label><span>${escapeHtml(b.usuario_bd)}</span></div>
+            <div class="detail-item"><label>CLAVE</label>${claveHtml}</div>
+            <div class="detail-item"><label>ESTADO</label><span>${escapeHtml(b.estado)}</span></div>
+            <div class="detail-item"><label>OBSERVACIONES</label><span>${escapeHtml(b.observaciones || 'Sin observaciones')}</span></div>
+        </div>
+    `;
+
+    showModal('modalView');
+};
+
 window.editFromView = () => {
     const item = appState.viewingItem;
 
@@ -1015,6 +1349,10 @@ window.editFromView = () => {
 
     if (item.type === 'servidor') {
         editServer(item.id);
+    }
+
+    if (item.type === 'base') {
+        editBase(item.id);
     }
 };
 
@@ -1041,9 +1379,11 @@ window.confirmDelete = async () => {
 
     if (!pending) return;
 
-    const endpoint = pending.type === 'servidor'
-        ? '../api/servidores.php'
-        : '../api/usuarios.php';
+    const endpoints = {
+        'servidor': '../api/servidores.php',
+        'base de datos': '../api/bases_datos.php'
+    };
+    const endpoint = endpoints[pending.type] || '../api/usuarios.php';
 
     try {
         const res = await fetch(endpoint, {

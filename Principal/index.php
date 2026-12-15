@@ -15,6 +15,10 @@ $apellido = (string) ($sessionUser['apellido'] ?? '');
 $usuarioLogin = (string) ($sessionUser['usuario'] ?? 'ADMIN');
 $roles = is_array($sessionUser['roles'] ?? null) ? $sessionUser['roles'] : ['USUARIO'];
 $rolPrincipal = (string) ($roles[0] ?? 'USUARIO');
+$rolesUpper = array_map('strtoupper', array_map('strval', $roles));
+// El módulo Bases de Datos (y sus claves) es exclusivo del usuario ROOT.
+$puedeVerBases = in_array('ROOT', $rolesUpper, true);
+$puedeGestionarBases = $puedeVerBases;
 
 $iniciales = strtoupper(
     mb_substr($nombre !== '' ? $nombre : $usuarioLogin, 0, 1) .
@@ -37,8 +41,8 @@ function e(string $value): string
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="img/favicon.ico" rel="icon">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/monitor_extra.css">
+    <link rel="stylesheet" href="css/style.css?v=<?= (int) @filemtime(__DIR__ . '/css/style.css') ?>">
+    <link rel="stylesheet" href="css/monitor_extra.css?v=<?= (int) @filemtime(__DIR__ . '/css/monitor_extra.css') ?>">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
 </head>
 
@@ -101,11 +105,23 @@ function e(string $value): string
                 <div class="nav-indicator"></div>
             </a>
 
+            <?php if ($puedeVerBases): ?>
+            <a href="#" class="nav-item" data-section="basesdatos">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 1C4.13 1 1 2.12 1 3.5v9C1 13.88 4.13 15 8 15s7-1.12 7-2.5v-9C15 2.12 11.87 1 8 1zm0 1c3.2 0 5.5.85 6 1.5-.5.65-2.8 1.5-6 1.5s-5.5-.85-6-1.5C2.5 2.85 4.8 2 8 2zM2 6.1C3.3 6.7 5.5 7 8 7s4.7-.3 6-.9V8c-.5.65-2.8 1.5-6 1.5S2.5 8.65 2 8V6.1zm0 4C3.3 10.7 5.5 11 8 11s4.7-.3 6-.9V12c-.5.65-2.8 1.5-6 1.5S2.5 12.65 2 12v-1.9z" />
+                </svg>
+                <span>Bases de Datos</span>
+                <span class="nav-badge" id="badgeBases">0</span>
+                <div class="nav-indicator"></div>
+            </a>
+            <?php endif; ?>
+
             <a href="#" class="nav-item" data-section="auditoria">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                     <path d="M8 1L2 3v5c0 3.5 2.5 6.7 6 7.9C11.5 14.7 14 11.5 14 8V3L8 1z" />
                 </svg>
                 <span>Auditoría</span>
+                <span class="nav-badge" id="badgeAuditoria">0</span>
                 <div class="nav-indicator"></div>
             </a>
 
@@ -638,6 +654,119 @@ function e(string $value): string
                 </div>
             </section>
 
+            <!-- ═══════ MÓDULO: BASES DE DATOS ═══════ -->
+            <?php if ($puedeVerBases): ?>
+            <section class="section" id="sec-basesdatos">
+                <div class="section-header">
+                    <div>
+                        <button class="btn btn-sm" style="background: transparent; border: 1px solid #b388ff; color: #b388ff; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
+                            <h3>BASES DE DATOS</h3>
+                        </button>
+                    </div>
+                    <?php if ($puedeGestionarBases): ?>
+                    <button class="btn btn-primary" onclick="openCreateBaseModal()">
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z" />
+                        </svg>
+                        NUEVA_BASE_DE_DATOS
+                    </button>
+                    <?php endif; ?>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <button class="btn btn-sm" style="background: transparent; border: 1px solid #49b6e1; color: #49b6e1; padding: 7px 10px; border-radius: 4px; cursor: pointer;">
+                                <span>MODULO BASES DE DATOS</span>
+                            </button>
+                            <span class="table-count" id="basesCount">0 registros</span>
+                        </div>
+                        <div class="table-actions">
+                            <div class="search-wrap">
+                                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M11.742 10.344a6.5 6.5 0 10-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 001.415-1.414l-3.85-3.85a1.007 1.007 0 00-.115-.099zm-5.242 1.656a5.5 5.5 0 110-11 5.5 5.5 0 010 11z" />
+                                </svg>
+                                <input type="text" id="basesSearch" placeholder="FILTRAR_BASES_DE_DATOS..." autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="cyber-table" id="basesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>SISTEMA</th>
+                                    <th>AMBIENTE</th>
+                                    <th>BASE DE DATOS</th>
+                                    <th>MOTOR</th>
+                                    <th>IP:PUERTO</th>
+                                    <th>USUARIO</th>
+                                    <th>ESTADO</th>
+                                    <th>ACCIONES</th>
+                                </tr>
+                            </thead>
+                            <tbody id="basesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TARJETAS DE RESUMEN DE BASES DE DATOS -->
+                <div class="stat-grid" style="margin-top: 16px;">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-cyan">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1C4.13 1 1 2.12 1 3.5v9C1 13.88 4.13 15 8 15s7-1.12 7-2.5v-9C15 2.12 11.87 1 8 1zm0 1c3.2 0 5.5.85 6 1.5-.5.65-2.8 1.5-6 1.5s-5.5-.85-6-1.5C2.5 2.85 4.8 2 8 2z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">BASES REGISTRADAS</span>
+                            <span class="stat-value" id="bStatTotal">0</span>
+                            <span class="stat-delta up">en inventario</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M13.854 3.646a.5.5 0 010 .708l-7 7a.5.5 0 01-.708 0l-3.5-3.5a.5.5 0 11.708-.708L6.5 10.293l6.646-6.647a.5.5 0 01.708 0z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">ACTIVAS</span>
+                            <span class="stat-value" id="bStatActivas">0</span>
+                            <span class="stat-delta up">en operación</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-yellow">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1L2 3v5c0 3.5 2.5 6.7 6 7.9C11.5 14.7 14 11.5 14 8V3L8 1z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">MOTORES DISTINTOS</span>
+                            <span class="stat-value" id="bStatMotores">0</span>
+                            <span class="stat-delta up">tecnologías</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-red">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1a3 3 0 00-3 3v3H4a1 1 0 00-1 1v6a1 1 0 001 1h8a1 1 0 001-1V8a1 1 0 00-1-1h-1V4a3 3 0 00-3-3zm2 6H6V4a2 2 0 114 0v3z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">SISTEMAS CON BD</span>
+                            <span class="stat-value" id="bStatSistemas">0</span>
+                            <span class="stat-delta up">sistemas distintos</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <?php endif; ?>
+
             <!-- ═══════ MÓDULO: AUDITORÍA ═══════ -->
             <section class="section" id="sec-auditoria">
                 <div class="section-header">
@@ -894,6 +1023,140 @@ function e(string $value): string
         </div>
     </div>
 
+    <!-- ═══════════════════════════════ MODAL: CREAR / EDITAR BASE DE DATOS -->
+    <?php if ($puedeGestionarBases): ?>
+    <div class="modal-overlay" id="modalBase" onclick="closeOnOverlay(event, 'modalBase')">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-terminal-btns">
+                    <span class="mtb mtb-red" onclick="closeModal('modalBase')"></span>
+                    <span class="mtb mtb-yellow"></span>
+                    <span class="mtb mtb-green"></span>
+                </div>
+                <span class="modal-title" id="modalBaseTitle">NUEVA_BASE_DE_DATOS.exe</span>
+            </div>
+            <div class="modal-body">
+                <form id="formBase" novalidate autocomplete="off">
+                    <input type="hidden" id="editBaseId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">&gt; SISTEMA</label>
+                            <input type="text" id="bSistema" class="form-input" list="bSistemasList" placeholder="CORE BANCARIO" required>
+                            <datalist id="bSistemasList">
+                                <option value="CORE BANCARIO">
+                                <option value="CANALES DIGITALES">
+                                <option value="WEB OFICIAL">
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&gt; AMBIENTE</label>
+                            <select id="bAmbiente" class="form-input form-select"></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">&gt; NOMBRE_BASE_DE_DATOS</label>
+                            <input type="text" id="bNombre" class="form-input" placeholder="core_prod" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&gt; SERVIDOR (opcional)</label>
+                            <select id="bServidor" class="form-input form-select"></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">&gt; MOTOR</label>
+                            <input type="text" id="bMotor" class="form-input" list="bMotoresList" placeholder="MySQL" required>
+                            <datalist id="bMotoresList">
+                                <option value="MySQL">
+                                <option value="MariaDB">
+                                <option value="PostgreSQL">
+                                <option value="Oracle">
+                                <option value="SQL Server">
+                                <option value="MongoDB">
+                                <option value="Redis">
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&gt; VERSIÓN</label>
+                            <input type="text" id="bVersion" class="form-input" placeholder="8.0.36">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">&gt; DIRECCIÓN_IP</label>
+                            <input type="text" id="bIp" class="form-input" placeholder="10.11.10.160" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&gt; PUERTO</label>
+                            <input type="number" id="bPuerto" class="form-input" value="3306" min="1" max="65535" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">&gt; USUARIO</label>
+                            <input type="text" id="bUsuario" class="form-input" placeholder="usuario_bd" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&gt; CLAVE</label>
+                            <input type="password" id="bClave" class="form-input" autocomplete="new-password" placeholder="">
+                            <small id="bClaveHint" class="text-small" style="opacity:.7;">Se guarda cifrada.</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">&gt; ESTADO</label>
+                            <select id="bEstado" class="form-input form-select">
+                                <option value="ACTIVA">ACTIVA</option>
+                                <option value="INACTIVA">INACTIVA</option>
+                                <option value="MANTENIMIENTO">MANTENIMIENTO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&gt; OBSERVACIONES</label>
+                            <input type="text" id="bObs" class="form-input" placeholder="Notas de la base de datos">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('modalBase')">[ CANCELAR ]</button>
+                <button class="btn btn-primary" onclick="saveBase()">[ GUARDAR_BASE_DE_DATOS ]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════ MODAL: CLAVE DE BASE DE DATOS -->
+    <div class="modal-overlay" id="modalClave" onclick="closeOnOverlay(event, 'modalClave')">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <div class="modal-terminal-btns">
+                    <span class="mtb mtb-red" onclick="closeModal('modalClave')"></span>
+                    <span class="mtb mtb-yellow"></span>
+                    <span class="mtb mtb-green"></span>
+                </div>
+                <span class="modal-title">CLAVE_BASE_DE_DATOS.exe</span>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid">
+                    <div class="detail-item"><label>BASE DE DATOS</label><span id="claveBase">-</span></div>
+                    <div class="detail-item"><label>IP : PUERTO</label><span id="claveHost">-</span></div>
+                    <div class="detail-item"><label>USUARIO</label><span id="claveUsuario">-</span></div>
+                    <div class="detail-item">
+                        <label>CLAVE</label>
+                        <span id="claveValor" class="font-mono" style="word-break: break-all; user-select: all;">••••••••</span>
+                    </div>
+                </div>
+                <small class="text-small" style="opacity:.7;">Esta consulta queda registrada en Auditoría.</small>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('modalClave')">[ CERRAR ]</button>
+                <button class="btn btn-primary" id="btnCopiarClave" onclick="copyBasePassword()">[ COPIAR ]</button>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- ═══════════════════════════════ MODAL: CONFIRMAR ELIMINAR -->
     <div class="modal-overlay" id="modalDelete" onclick="closeOnOverlay(event, 'modalDelete')">
         <div class="modal modal-sm">
@@ -969,7 +1232,7 @@ function e(string $value): string
     </script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="js/admin.js"></script>
+    <script src="js/admin.js?v=<?= (int) @filemtime(__DIR__ . '/js/admin.js') ?>"></script>
     <script src="js/api_debug.js"></script>
     <script src="js/monitor.js"></script>
     <script src="js/monitor_extra.js"></script>
