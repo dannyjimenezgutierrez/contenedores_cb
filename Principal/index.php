@@ -42,8 +42,11 @@ function e(string $value): string
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="img/favicon.ico" rel="icon">
     <link rel="stylesheet" href="css/style.css?v=<?= (int) @filemtime(__DIR__ . '/css/style.css') ?>">
+    <link rel="stylesheet" href="css/audit-analytics.css?v=<?= (int) @filemtime(__DIR__ . "/css/audit-analytics.css") ?>">
+
     <link rel="stylesheet" href="css/monitor_extra.css?v=<?= (int) @filemtime(__DIR__ . '/css/monitor_extra.css') ?>">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="css/database-engines.css?v=<?= (int) @filemtime(__DIR__ . '/css/database-engines.css') ?>">
 </head>
 
 <body class="admin-body">
@@ -825,33 +828,112 @@ function e(string $value): string
                 </div>
 
 
-                <div class="table-card" style="margin-top: 16px;">
-                    <div class="table-header">
-                        <div class="table-title">
-                            <span>MONITOR EQUIPO</span>
-                        </div>
-                        <span class="table-count" id="serverMonitorStamp">esperando datos...</span>
-                    </div>
-                    <div class="mon-body">
-                        <div class="mon-bar-row">
-                            <span>CPU</span>
-                            <div class="mon-bar"><div id="serverBarCpu"></div></div>
-                            <b id="serverValCpu">0%</b>
-                        </div>
-                        <div class="mon-bar-row">
-                            <span>MEM</span>
-                            <div class="mon-bar"><div id="serverBarMem"></div></div>
-                            <b id="serverValMem">0%</b>
-                        </div>
-                        <div class="mon-bar-row">
-                            <span>SWAP</span>
-                            <div class="mon-bar"><div id="serverBarSwap"></div></div>
-                            <b id="serverValSwap">0%</b>
-                        </div>
-                    </div>
-                    
-            </section>
+                
+<!-- =====================================================
+     DATABASE ACTIVITY MONITOR
+     COMPASS BANK & TRUST
+     ===================================================== -->
+
+<!-- =====================================================
+     MANEJADORES DE BASES DE DATOS
+     COMPASS BANK & TRUST
+     ===================================================== -->
+
+<div class="table-card db-engines-panel">
+
+    <div class="table-header">
+
+        <div class="table-title">
+            <span>MANEJADORES DE BASES DE DATOS</span>
+
+            <span class="table-count" id="dbEnginesTotal">
+                0 REGISTROS
+            </span>
+        </div>
+
+        <div class="table-actions">
+
+            <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                id="dbEnginesRefresh">
+                ACTUALIZAR
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="db-engines-content">
+
+        <!-- ENCABEZADO -->
+
+        <div class="db-engines-heading">
+
+            <div>
+
+                <span class="db-engines-overline">
+                    DATABASE INVENTORY
+                </span>
+
+                <h4>
+                    DISTRIBUCIÓN POR MOTOR
+                </h4>
+
+                <p>
+                    Bases de datos registradas en el inventario institucional.
+                </p>
+
+            </div>
+
+            <div class="db-engines-summary">
+
+                <span>
+                    MOTORES UTILIZADOS
+                </span>
+
+                <strong id="dbEnginesUsed">
+                    0 / 6
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- GRÁFICA DE MOTORES -->
+
+        <div
+            class="db-engines-chart"
+            id="dbEnginesChart">
+
+            <div class="db-engine-empty">
+                CARGANDO INFORMACIÓN DEL INVENTARIO...
+            </div>
+
+        </div>
+
+        <!-- PIE DEL PANEL -->
+
+        <div class="db-engines-footer">
+
+            <span>
+                <span class="db-engines-indicator"></span>
+                INFORMACIÓN DEL INVENTARIO DE BASES DE DATOS
+            </span>
+
+            <span id="dbEnginesUpdated">
+                ESPERANDO DATOS...
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
             <?php endif; ?>
+
+</section>
 
             <!-- ═══════ MÓDULO: AUDITORÍA ═══════ -->
             <section class="section" id="sec-auditoria">
@@ -954,7 +1036,44 @@ function e(string $value): string
                         </div>
                     </div>
                 </div>
+
+                                <!-- AUDIT ANALYTICS -->
+                <div class="audit-analytics" id="auditAnalytics">
+                    <div class="audit-analytics-header">
+                        <div>
+                            <span class="audit-analytics-kicker">SYSTEM INTELLIGENCE</span>
+                            <h3>ANÁLISIS DE ACTIVIDAD</h3>
+                            <p>Comportamiento y distribución de las operaciones del sistema.</p>
+                        </div>
+                        <div class="audit-analytics-live">
+                            <span></span> MONITOREO DE AUDITORÍA
+                        </div>
+                    </div>
+
+                    <div class="audit-analytics-panels">
+                        <div class="audit-analytics-panel">
+                            <h4>OPERACIONES POR TIPO</h4>
+                            <div id="analyticsActions" class="audit-actions-chart">
+                                <div class="audit-chart-empty">ESPERANDO REGISTROS DE AUDITORÍA...</div>
+                            </div>
+                        </div>
+                        <div class="audit-analytics-panel">
+                            <h4>EVOLUCIÓN DE EVENTOS · ÚLTIMOS 7 DÍAS</h4>
+                            <div id="analyticsTimeline" class="audit-timeline-chart">
+                                <div class="audit-chart-empty">ESPERANDO REGISTROS DE AUDITORÍA...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="audit-analytics-footer">
+                        <span><i></i> FUENTE: REGISTROS DE AUDITORÍA</span>
+                        <span id="analyticsUpdated">ESPERANDO DATOS...</span>
+                    </div>
+                </div>
             </section>
+ <!-- ═══════ MÓDULO: AUDITORÍA ═══════ -->
+
+
 
         </main>
 
@@ -1313,18 +1432,31 @@ function e(string $value): string
     <!-- ═══════════════════════════════ TOAST CONTAINER -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <script>
-        window.CURRENT_SESSION = <?= json_encode($sessionUser, JSON_UNESCAPED_UNICODE) ?>;
-    </script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="js/admin.js?v=<?= (int) @filemtime(__DIR__ . '/js/admin.js') ?>"></script>
-    <script src="js/api_debug.js"></script>
-    <script src="js/monitor.js"></script>
-    <script src="js/monitor_extra.js"></script>
-    <script src="js/usuarios_stats.js"></script>
-    <script src="js/servidores_stats.js"></script>
-    <script src="js/auditoria_stats.js"></script>
+
+<script>
+    window.CURRENT_SESSION = <?= json_encode($sessionUser, JSON_UNESCAPED_UNICODE) ?>;
+</script>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+<script src="js/audit-analytics.js?v=<?= (int) @filemtime(__DIR__ . '/js/audit-analytics.js') ?>"></script>
+<script src="js/admin.js?v=<?= (int) @filemtime(__DIR__ . '/js/admin.js') ?>"></script>
+
+<!-- MANEJADORES DE BASES DE DATOS -->
+<script src="js/database-engines.js?v=<?= (int) @filemtime(__DIR__ . '/js/database-engines.js') ?>"></script>
+
+<script src="js/api_debug.js"></script>
+<script src="js/monitor.js"></script>
+<script src="js/monitor_extra.js"></script>
+<script src="js/usuarios_stats.js"></script>
+<script src="js/servidores_stats.js"></script>
+<script src="js/auditoria_stats.js"></script>
+
+
+
+
+
 </body>
 
 </html>

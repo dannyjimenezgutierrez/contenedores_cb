@@ -234,6 +234,14 @@ async function loadDashboardData(notify) {
         renderBasesTable();
         renderAuditTable();
 
+        if (typeof window.renderAuditAnalytics === 'function') {
+    window.renderAuditAnalytics();
+}
+
+        if (typeof window.renderDatabaseEnginesChart === 'function') {
+    window.renderDatabaseEnginesChart();
+}
+
         // Refresca también el monitor HTOP / PING (monitor.js)
         if (typeof window.refreshMonitor === 'function') {
             window.refreshMonitor();

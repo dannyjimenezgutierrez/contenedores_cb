@@ -36,6 +36,8 @@ body::before {
     z-index: 10;
 }
 
+
+
 /* CRT vignette */
 body::after {
     content: '';
@@ -2589,4 +2591,127 @@ table.dataTable tbody td { padding: 8px 12px !important; }
     color: #49b6e1 !important;
     box-shadow: none !important;
     border-radius: 4px;
+}
+
+
+
+/* =========================================================
+   CORRECCIÓN DE DIMENSIONES - MÓDULO AUDITORÍA
+   Ajuste aislado: no modifica los demás módulos.
+   ========================================================= */
+
+#sec-auditoria.active {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+#sec-auditoria .table-card {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 260px;
+}
+
+#sec-auditoria .table-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 220px;
+    overflow: auto;
+}
+
+#sec-auditoria #auditTable {
+    width: 100% !important;
+}
+
+
+/* =====================================================
+   AUDITORIA - PAGINACION COMPACTA
+   ===================================================== */
+
+#sec-auditoria .table-card {
+    height: auto;
+    max-height: none;
+    flex: 0 0 auto;
+}
+
+#sec-auditoria .table-wrap {
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+#sec-auditoria #auditTable_wrapper {
+    width: 100%;
+}
+
+#sec-auditoria #auditTable_wrapper .top {
+    margin-bottom: 10px;
+}
+
+#sec-auditoria #auditTable_wrapper .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 0 0;
+}
+
+#sec-auditoria #auditTable_wrapper .dataTables_info,
+#sec-auditoria #auditTable_wrapper .dataTables_paginate {
+    margin: 0;
+    padding: 0;
+}
+
+#sec-auditoria #auditTable_wrapper .clear {
+    display: none;
+}
+
+
+/* =========================================================
+   AUDITORÍA - CORRECCIÓN DE SCROLL VERTICAL
+   ========================================================= */
+
+@media (min-width: 1025px) and (min-height: 681px) {
+
+    body.admin-body:has(#sec-auditoria.active) {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    body.admin-body:has(#sec-auditoria.active) .main-wrap {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    body.admin-body:has(#sec-auditoria.active) .content {
+        height: auto;
+        min-height: calc(100vh - 58px);
+        overflow: visible;
+    }
+
+    body.admin-body:has(#sec-auditoria.active) #sec-auditoria.active {
+        flex: 0 0 auto;
+        min-height: auto;
+        overflow: visible;
+    }
+
+    body.admin-body:has(#sec-auditoria.active) #sec-auditoria .table-card {
+        flex: 0 0 auto;
+    }
+
 }
