@@ -581,6 +581,61 @@ function e(string $value): string
                         </table>
                     </div>
                 </div>
+
+                <!-- TARJETAS DE RESUMEN DE SERVIDORES -->
+                <div class="stat-grid" style="margin-top: 16px;">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-cyan">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M1 2a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H2a1 1 0 01-1-1V2zM1 7a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H2a1 1 0 01-1-1V7zM1 12a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H2a1 1 0 01-1-1v-2z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">SERVIDORES REGISTRADOS</span>
+                            <span class="stat-value" id="sStatTotal">0</span>
+                            <span class="stat-delta up">registrados</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M13.854 3.646a.5.5 0 010 .708l-7 7a.5.5 0 01-.708 0l-3.5-3.5a.5.5 0 11.708-.708L6.5 10.293l6.646-6.647a.5.5 0 01.708 0z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">ACTIVOS</span>
+                            <span class="stat-value" id="sStatActivos">0</span>
+                            <span class="stat-delta up">en operación</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-yellow">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1L2 3v5c0 3.5 2.5 6.7 6 7.9C11.5 14.7 14 11.5 14 8V3L8 1z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">MANTENIMIENTO</span>
+                            <span class="stat-value" id="sStatMant">0</span>
+                            <span class="stat-delta up">en revisión</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-red">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1a3 3 0 00-3 3v3H4a1 1 0 00-1 1v6a1 1 0 001 1h8a1 1 0 001-1V8a1 1 0 00-1-1h-1V4a3 3 0 00-3-3zm2 6H6V4a2 2 0 114 0v3z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">INACTIVOS</span>
+                            <span class="stat-value" id="sStatInact">0</span>
+                            <span class="stat-delta up">fuera de servicio</span>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <!-- ═══════ MÓDULO: AUDITORÍA ═══════ -->
@@ -626,6 +681,62 @@ function e(string $value): string
                             </thead>
                             <tbody id="auditTableBody"></tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- TARJETAS DE RESUMEN DE AUDITORÍA -->
+                <div class="stat-grid" style="margin-top: 16px;">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-cyan">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1L2 3v5c0 3.5 2.5 6.7 6 7.9C11.5 14.7 14 11.5 14 8V3L8 1z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">EVENTOS REGISTRADOS</span>
+                            <span class="stat-value" id="aStatTotal">0</span>
+                            <span class="stat-delta up">en el historial</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M13.854 3.646a.5.5 0 010 .708l-7 7a.5.5 0 01-.708 0l-3.5-3.5a.5.5 0 11.708-.708L6.5 10.293l6.646-6.647a.5.5 0 01.708 0z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">EXITOSOS</span>
+                            <span class="stat-value" id="aStatOk">0</span>
+                            <span class="stat-delta up">operaciones correctas</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-red">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm3.354 9.646a.5.5 0 01-.708.708L8 8.707l-2.646 2.647a.5.5 0 01-.708-.708L7.293 8 4.646 5.354a.5.5 0 11.708-.708L8 7.293l2.646-2.647a.5.5 0 01.708.708L8.707 8l2.647 2.646z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">FALLIDOS</span>
+                            <span class="stat-value" id="aStatFail">0</span>
+                            <span class="stat-delta up">con errores</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-yellow">
+                            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 3.5a.5.5 0 00-1 0V9a.5.5 0 00.252.434l3.5 2a.5.5 0 00.496-.868L8 8.71V3.5z" />
+                                <path d="M8 16A8 8 0 108 0a8 8 0 000 16zm7-8A7 7 0 111 8a7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <div class="stat-body">
+                            <span class="stat-label">EVENTOS HOY</span>
+                            <span class="stat-value" id="aStatHoy">0</span>
+                            <span class="stat-delta up">registrados hoy</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -863,6 +974,8 @@ function e(string $value): string
     <script src="js/monitor.js"></script>
     <script src="js/monitor_extra.js"></script>
     <script src="js/usuarios_stats.js"></script>
+    <script src="js/servidores_stats.js"></script>
+    <script src="js/auditoria_stats.js"></script>
 </body>
 
 </html>
