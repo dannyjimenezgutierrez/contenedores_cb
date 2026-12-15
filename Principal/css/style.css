@@ -2715,3 +2715,589 @@ table.dataTable tbody td { padding: 8px 12px !important; }
     }
 
 }
+
+
+/* =========================================================
+   BASES DE DATOS - AJUSTE DE SCROLL DE LA TABLA
+   ========================================================= */
+
+#sec-basesdatos .table-card {
+    height: auto;
+    max-height: none;
+    flex: 0 0 auto;
+    min-height: 0;
+}
+
+#sec-basesdatos .table-wrap {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+#sec-basesdatos #basesTable {
+    width: 100% !important;
+}
+
+
+/* =========================================================
+   USUARIOS - VISIBILIDAD DEL BOTÓN NUEVO USUARIO
+   ========================================================= */
+
+#sec-usuarios .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    min-height: 48px;
+    height: auto;
+    overflow: visible;
+    flex-shrink: 0;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+#sec-usuarios .section-header > div {
+    flex: 0 0 auto;
+}
+
+#sec-usuarios .section-header > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 8px 14px;
+    white-space: nowrap;
+    visibility: visible;
+    opacity: 1;
+    position: relative;
+    z-index: 2;
+}
+/* =========================================================
+   TOPBAR - ALINEACIÓN HORIZONTAL
+   ========================================================= */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 70px;
+    height: 70px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 100%;
+    gap: 12px;
+}
+
+.sidebar-toggle {
+    flex: 0 0 auto;
+    align-self: center;
+}
+
+.breadcrumb {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-left: 8px;
+    white-space: nowrap;
+}
+
+.breadcrumb button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.breadcrumb button h3 {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+.topbar-center {
+    display: flex;
+    align-items: center;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
+
+/* =========================================================
+   COMPASS BANK & TRUST
+   MENU DESPLEGABLE DEL PERFIL DE USUARIO
+   ========================================================= */
+
+/* CONTENEDOR PRINCIPAL */
+
+.topbar-user-menu {
+    position: relative;
+    margin-left: 12px;
+    flex-shrink: 0;
+}
+
+/* BOTÓN DEL PERFIL */
+
+.topbar-user-menu .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-left: 1px solid var(--border-color);
+    cursor: pointer;
+    list-style: none;
+    transition: background .25s ease;
+}
+
+.topbar-user-menu .topbar-user::-webkit-details-marker {
+    display: none;
+}
+
+.topbar-user-menu .topbar-user:hover {
+    background: rgba(53, 215, 232, .08);
+}
+
+/* INICIALES */
+
+.topbar-user-menu .user-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    background: #35d7e8;
+    color: #061018;
+    border: 1px solid #35d7e8;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: 0 0 12px rgba(53, 215, 232, .20);
+}
+
+/* NOMBRE Y PERFIL */
+
+.topbar-user-menu .user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.topbar-user-menu .user-name {
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.topbar-user-menu .user-role {
+    color: #35d7e8 !important;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* FLECHA */
+
+.user-menu-arrow {
+    color: #35d7e8;
+    font-size: 18px;
+    margin-left: 4px;
+    transition: transform .25s ease;
+}
+
+.topbar-user-menu[open] .user-menu-arrow {
+    transform: rotate(180deg);
+}
+
+/* PANEL DESPLEGABLE */
+
+.user-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 290px;
+    padding: 17px;
+    background: #101923;
+    border: 1px solid rgba(53, 215, 232, .40);
+    border-radius: 8px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .70);
+    z-index: 9999;
+    animation: userMenuFade .20s ease;
+}
+
+@keyframes userMenuFade {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ENCABEZADO DEL PERFIL */
+
+.user-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0 12px;
+}
+
+.user-dropdown-avatar {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #35d7e8;
+    color: #061018;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.user-dropdown-header strong {
+    display: block;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.user-dropdown-header span {
+    display: block;
+    color: #35d7e8;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+/* SEPARADORES */
+
+.user-dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, .12);
+    margin: 12px 0;
+}
+
+/* INFORMACIÓN DE LA CUENTA */
+
+.user-dropdown-info > span {
+    display: block;
+    color: #35d7e8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+}
+
+.user-dropdown-info > div:not(.user-session-status) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 13px;
+}
+
+.user-dropdown-info small {
+    color: #91a1b1;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.user-dropdown-info strong {
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ESTADO DE SESIÓN */
+
+.user-session-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #45dc91;
+    font-size: 10px;
+    font-weight: 800;
+    margin-top: 14px;
+}
+
+.session-indicator {
+    width: 8px;
+    height: 8px;
+    background: #45dc91;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #45dc91;
+}
+
+/* BOTÓN CERRAR SESIÓN */
+
+.user-logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    color: #ff6262 !important;
+    background: transparent;
+    border: 1px solid rgba(255, 98, 98, .50);
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 900;
+    transition: all .25s ease;
+}
+
+.user-logout:hover {
+    background: rgba(255, 98, 98, .12);
+    border-color: #ff6262;
+    color: #ffffff !important;
+}
+
+.user-logout span {
+    font-size: 17px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 640px) {
+
+    .topbar-user-menu .user-info {
+        display: none;
+    }
+
+    .user-dropdown {
+        right: 0;
+        width: 270px;
+    }
+}
+
+
+/* =========================================================
+   PERFIL DE USUARIO - IDENTIDAD VERDE COMPASS
+   ========================================================= */
+
+/* INICIALES DEL MENU HORIZONTAL */
+
+.topbar-user-menu .user-avatar {
+    background: transparent !important;
+    color: var(--neon-green) !important;
+    border: 1px solid var(--neon-green) !important;
+    box-shadow: none !important;
+}
+
+/* INICIALES DEL SUBMENU */
+
+.user-dropdown-avatar {
+    background: transparent !important;
+    color: var(--neon-green) !important;
+    border: 1px solid var(--neon-green) !important;
+    box-shadow: none !important;
+}
+
+/* NOMBRE Y PERFIL */
+
+.topbar-user-menu .user-role,
+.user-dropdown-header span {
+    color: var(--neon-green) !important;
+}
+
+/* FLECHA DEL MENU */
+
+.user-menu-arrow {
+    color: var(--neon-green) !important;
+}
+
+/* TITULO INFORMACION DE CUENTA */
+
+.user-dropdown-info > span {
+    color: var(--neon-green) !important;
+}
+
+/* ESTADO DE SESION */
+
+.user-session-status {
+    color: var(--neon-green) !important;
+}
+
+.session-indicator {
+    background: var(--neon-green) !important;
+    box-shadow: 0 0 8px var(--neon-green) !important;
+}
+/* BORDE VERDE DEL SUBMENU DE USUARIO */
+
+.user-dropdown {
+    border: 1px solid var(--neon-green) !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .70),
+                0 0 10px rgba(0, 255, 120, .10) !important;
+}
+
+
+/* =========================================================
+   RELOJ DIGITAL COMPASS BANK & TRUST
+   ========================================================= */
+
+.topbar-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 125px;
+    padding: 7px 12px;
+    margin: 0 8px;
+    background: transparent;
+    border: 1px solid var(--neon-green);
+    border-radius: 4px;
+    color: var(--neon-green);
+    white-space: nowrap;
+    transition: all .25s ease;
+}
+
+.topbar-clock:hover {
+    background: rgba(0, 255, 120, .07);
+    box-shadow: 0 0 10px rgba(0, 255, 120, .12);
+}
+
+.topbar-clock span {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--neon-green);
+}
+
+.topbar-clock strong {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .5px;
+    color: var(--neon-green);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .topbar-clock {
+        min-width: 105px;
+        padding: 6px 8px;
+        margin: 0 4px;
+    }
+
+    .topbar-clock span {
+        font-size: 8px;
+    }
+
+    .topbar-clock strong {
+        font-size: 11px;
+    }
+}
+
+/* =========================================================
+   RELOJ COMPASS - FORMATO HORIZONTAL
+   ========================================================= */
+
+.topbar-clock {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: auto;
+    padding: 9px 14px;
+    margin: 0 8px;
+    background: transparent;
+    border: 1px solid var(--neon-green);
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.topbar-clock span {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    color: var(--neon-green);
+}
+
+.topbar-clock strong {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .5px;
+    color: var(--neon-green);
+    font-variant-numeric: tabular-nums;
+}
+
+.topbar-clock:hover {
+    background: rgba(0, 255, 120, .07);
+    box-shadow: 0 0 10px rgba(0, 255, 120, .12);
+}
+
+@media (max-width: 640px) {
+    .topbar-clock {
+        gap: 6px;
+        padding: 7px 8px;
+        margin: 0 3px;
+    }
+
+    .topbar-clock span {
+        font-size: 8px;
+    }
+
+    .topbar-clock strong {
+        font-size: 10px;
+    }
+}
+.topbar-btn {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--neon-green);
+    border-radius: 4px;
+    color: var(--neon-green);
+    cursor: pointer;
+    margin: 0 4px;
+    transition: all .25s ease;
+}
+
+.topbar-btn:hover {
+    background: rgba(0, 255, 120, .10);
+    box-shadow: 0 0 10px rgba(0, 255, 120, .20);
+    color: var(--neon-green);
+}
+
+.topbar-btn svg {
+    display: block;
+    opacity: 1;
+}
+
+/* TITULO MODAL BASE DE DATOS */
+
+.modal-title-button {
+    background: transparent !important;
+    border: 1px solid var(--neon-green) !important;
+    color: var(--neon-green) !important;
+    padding: 7px 10px !important;
+    border-radius: 4px !important;
+    cursor: default !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: .5px;
+}

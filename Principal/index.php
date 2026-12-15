@@ -49,6 +49,99 @@ function e(string $value): string
     <link rel="stylesheet" href="css/database-engines.css?v=<?= (int) @filemtime(__DIR__ . '/css/database-engines.css') ?>">
 </head>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function actualizarRelojCompass() {
+
+        const ahora = new Date();
+
+        const fecha = new Intl.DateTimeFormat('es-ES', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        }).format(ahora).replace(/\./g, '').toUpperCase();
+
+        const hora = new Intl.DateTimeFormat('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        }).format(ahora).toUpperCase();
+
+        const elementoFecha = document.getElementById('compassDate');
+        const elementoHora = document.getElementById('compassTime');
+
+        if (elementoFecha) {
+            elementoFecha.textContent = fecha;
+        }
+
+        if (elementoHora) {
+            elementoHora.textContent = hora;
+        }
+    }
+
+    actualizarRelojCompass();
+    setInterval(actualizarRelojCompass, 1000);
+
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    const fullscreenIcon = document.getElementById('fullscreenIcon');
+
+    if (!btnFullscreen) return;
+
+    function actualizarIconoPantalla() {
+
+        const estaCompleta = !!document.fullscreenElement;
+
+        btnFullscreen.title = estaCompleta
+            ? 'Salir de pantalla completa'
+            : 'Activar pantalla completa';
+
+        btnFullscreen.setAttribute(
+            'aria-label',
+            btnFullscreen.title
+        );
+
+        fullscreenIcon.innerHTML = estaCompleta
+            ? `
+                <path d="M8 3v5H3"></path>
+                <path d="M16 3v5h5"></path>
+                <path d="M3 16h5v5"></path>
+                <path d="M21 16h-5v5"></path>
+              `
+            : `
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+                <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+                <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+              `;
+    }
+
+    btnFullscreen.addEventListener('click', async function () {
+
+        try {
+            if (!document.fullscreenElement) {
+                await document.documentElement.requestFullscreen();
+            } else {
+                await document.exitFullscreen();
+            }
+        } catch (error) {
+            console.error('Error al cambiar pantalla completa:', error);
+        }
+
+    });
+
+    document.addEventListener('fullscreenchange', actualizarIconoPantalla);
+
+    actualizarIconoPantalla();
+
+});
+</script>
 <body class="admin-body">
     <div class="glitch-overlay" id="glitchOverlay"></div>
 
@@ -182,33 +275,126 @@ function e(string $value): string
                     <input type="text" id="globalSearch" placeholder="BUSCAR_EN_MÓDULO..." autocomplete="off">
                 </div>
             </div>
+            <div class="topbar-clock" title="Fecha y hora actual">
+    <span id="compassDate">15 DIC 2026</span>
+    <strong id="compassTime">02:59:32 PM</strong>
+</div>
 
             <div class="topbar-right">
-                <button class="topbar-btn" id="btnRefresh" title="Sincronizar con MySQL" onclick="loadDashboardData(true)">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
-                        <path fill-rule="evenodd"
-                            d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z" />
-                        <path
-                            d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z" />
-                    </svg>
-                </button>
+               
+<!-- ACTUALIZAR -->
+<button
+    type="button"
+    class="topbar-btn"
+    id="btnRefresh"
+    title="Actualizar información"
+    aria-label="Actualizar información"
+    onclick="loadDashboardData(true)">
 
-                <button class="topbar-btn" id="btnNotif" aria-label="Notificaciones"
-                    onclick="showAlert('Conexión activa con MySQL (compass_bank). Última sincronización completada.')">
-                    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
-                        <path
-                            d="M8 16a2 2 0 002-2H6a2 2 0 002 2zm.995-14.901a1 1 0 10-1.99 0A5.002 5.002 0 003 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901z" />
-                    </svg>
-                    <span class="notif-dot"></span>
-                </button>
+    <svg width="18" height="18" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="M20 7v5h-5"></path>
+        <path d="M4 17v-5h5"></path>
+        <path d="M5.64 9A8 8 0 0 1 19 7l1 5"></path>
+        <path d="M4 12l1 5a8 8 0 0 0 13.36-2"></path>
+    </svg>
+</button>
 
-                <div class="topbar-user">
-                    <div class="user-avatar"><?= e($iniciales) ?></div>
-                    <div class="user-info">
-                        <span class="user-name"><?= e(strtoupper($usuarioLogin)) ?></span>
-                        <span class="user-role"><?= e($rolPrincipal) ?></span>
-                    </div>
-                </div>
+<!-- PANTALLA COMPLETA -->
+<button
+    type="button"
+    class="topbar-btn"
+    id="btnFullscreen"
+    title="Activar pantalla completa"
+    aria-label="Activar pantalla completa">
+
+    <svg id="fullscreenIcon" width="18" height="18"
+         viewBox="0 0 24 24"
+         fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+        <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+        <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+        <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+    </svg>
+</button>
+                
+<details class="topbar-user-menu">
+
+    <summary class="topbar-user">
+
+        <div class="user-avatar">
+            <?= e($iniciales) ?>
+        </div>
+
+        <div class="user-info">
+            <span class="user-name">
+                <?= e(strtoupper($usuarioLogin)) ?>
+            </span>
+            <span class="user-role">
+                <?= e($rolPrincipal) ?>
+            </span>
+        </div>
+
+        <span class="user-menu-arrow">⌄</span>
+
+    </summary>
+
+    <div class="user-dropdown">
+
+        <div class="user-dropdown-header">
+            <div class="user-dropdown-avatar">
+                <?= e($iniciales) ?>
+            </div>
+
+            <div>
+                <strong><?= e(strtoupper($usuarioLogin)) ?></strong>
+                <span><?= e($rolPrincipal) ?></span>
+            </div>
+        </div>
+
+        <div class="user-dropdown-divider"></div>
+
+        <div class="user-dropdown-info">
+
+            <span>INFORMACIÓN DE LA CUENTA</span>
+
+            <div>
+                <small>USUARIO</small>
+                <strong><?= e($usuarioLogin) ?></strong>
+            </div>
+
+            <div>
+                <small>PERFIL DE ACCESO</small>
+                <strong><?= e($rolPrincipal) ?></strong>
+            </div>
+
+            <div>
+                <small>BASE DE DATOS</small>
+                <strong>COMPASS_BANK</strong>
+            </div>
+
+            <div class="user-session-status">
+                <span class="session-indicator"></span>
+                SESIÓN ACTIVA
+            </div>
+
+        </div>
+
+        <div class="user-dropdown-divider"></div>
+
+        <a href="../api/logout.php" class="user-logout">
+            <span>↪</span>
+            CERRAR SESIÓN
+        </a>
+
+    </div>
+
+</details>
+
             </div>
         </header>
 
@@ -576,15 +762,19 @@ function e(string $value): string
                             <h3>SERVIDORES</h3>
                         </button>
                     </div>
-                    <?php if (in_array('ADMINISTRADOR', $roles, true) || in_array('OPERADOR', $roles, true)): ?>
-                    <button class="btn btn-primary" onclick="openCreateServerModal()">
-                        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                            <path
-                                d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z" />
-                        </svg>
-                        NUEVO_SERVIDOR
-                    </button>
-                    <?php endif; ?>
+          <?php if ($puedeVerBases): ?>
+    <button
+        class="btn btn-sm"
+        style="background: transparent; border: 1px solid var(--neon-green); color: var(--neon-green); padding: 7px 10px; border-radius: 4px; cursor: pointer;"
+        onclick="openCreateServerModal()">
+
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+        </svg>
+
+        NUEVO SERVIDOR
+    </button>
+<?php endif; ?>
                 </div>
 
                 <div class="table-card">
@@ -722,14 +912,25 @@ function e(string $value): string
                             <h3>BASES DE DATOS</h3>
                         </button>
                     </div>
-                    <?php if ($puedeGestionarBases): ?>
-                    <button class="btn btn-primary" onclick="openCreateBaseModal()">
-                        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-                            <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z" />
-                        </svg>
-                        NUEVA_BASE_DE_DATOS
-                    </button>
-                    <?php endif; ?>
+                   
+
+
+
+
+
+<?php if ($puedeVerBases): ?>
+    <button
+        class="btn btn-sm"
+        style="background: transparent; border: 1px solid var(--neon-green); color: var(--neon-green); padding: 7px 10px; border-radius: 4px; cursor: pointer;"
+        onclick="openCreateBaseModal()">
+
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+        </svg>
+
+         NUEVA BASE DE DATOS
+    </button>
+<?php endif; ?>
                 </div>
 
                 <div class="table-card">
@@ -1238,7 +1439,7 @@ function e(string $value): string
                     <span class="mtb mtb-yellow"></span>
                     <span class="mtb mtb-green"></span>
                 </div>
-                <span class="modal-title" id="modalBaseTitle">NUEVA_BASE_DE_DATOS.exe</span>
+                <span class="modal-title" id="modalBaseTitle">NUEVA BASE_ DE DATOS</span>
             </div>
             <div class="modal-body">
                 <form id="formBase" novalidate autocomplete="off">
